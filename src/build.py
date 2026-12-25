@@ -13,8 +13,8 @@ ARTIST='https://open.spotify.com/artist/7kHDV2upBcolFSzYWFCXm1'; YT='https://www
 SHELVES=[
 ('christmas','Christmas books','Christmas songs based on books','Scrooge, the Grinch, a stolen goose and a locked room full of suspects. These are Christmas songs with a plot, each one made from a story people read when the nights are long. Play them while you cook, wrap or drive home, then read the book by the tree.'),
 ('classics','Classic literature','Songs based on classic literature','The books on the school list, and the ones you always meant to get to. Each of these classics is now a song of a few minutes that follows the real story, with its characters, places and turns. They are a good way in before you read, and a good way back if you already have.'),
-('children','Children\u2019s books','Songs based on children\u2019s books','Barns, burrows, wardrobes and one very bad banana of a middle school. These songs come from the stories children ask for again. They are made to be shared by a listener of seven and a listener of seventy, on the same sofa or in the same car.'),
-('fantasy','Fantasy and wonder','Songs based on fantasy books','Through the wardrobe, down the rabbit hole, over the Misty Mountains. These songs come from books where the map has no edges. We leave the giant film orchestras to the films and tell the tales the older way, by a fire, one voice at a time.'),
+('children','Children\u2019s books','Songs inspired by children\u2019s books','Barns, burrows, wardrobes and one very bad banana of a middle school. These songs come from the stories children ask for again. They are made to be shared by a listener of seven and a listener of seventy, on the same sofa or in the same car.'),
+('fantasy','Fantasy and wonder','Songs inspired by fantasy books','Through the wardrobe, down the rabbit hole, over the Misty Mountains. These songs come from books where the map has no edges. We leave the giant film orchestras to the films and tell the tales the older way, by a fire, one voice at a time.'),
 ('dark','Gothic and dystopian','Songs based on gothic and dystopian books','Big houses with a locked door. Governments with a microphone in the wall. These songs come from the books that make you check the hallway, and they are best played at night with one lamp on.'),
 ('mystery','Mysteries','Songs based on mystery novels','A clue in every verse, and no spoilers at the end. Our mystery songs set the scene, introduce the suspects and stop before the detective does. If you want to know who did it, you will have to read the book.'),
 ('ancient','Myth and ancient texts','Songs based on myths and ancient texts','Long before books were read, they were sung. These songs come from the oldest shelf we have: Greek tragedy, scripture, and tales told in the dark to stay alive until morning. We gave them back some of the instruments they were born with.'),
@@ -22,6 +22,7 @@ SHELVES=[
 SHELVES[2]=(SHELVES[2][0],SHELVES[2][1],SHELVES[2][2],SHELVES[2][3].replace('one very bad banana of a middle school','one badly designed middle school'))
 SN={s[0]:s for s in SHELVES}
 MATCH={'gatsby':['Great Gatsby'],'handmaid':['Handmaid'],'animal':['Animal Farm'],'wimpy':['Wimpy'],'48laws':['48 Laws of Power \u2014','48 Laws of Power (A'],'rebecca':['Rebecca'],'watership':['Watership'],'medea':['Medea'],'kite':['Kite Runner'],'charlotte':["Charlotte's"],'oliver':['Oliver'],'gone':['Gone With'],'carol':['Christmas Carol'],'antonia':['Antonia'],'bible':['The Bible'],'faust':['Faust'],'henryadams':['Henry Adams'],'gulliver':['Gulliver'],'oedipus':['Oedipus'],'willows':['Willows'],'narnia':['Wardrobe'],'cuckoo':['Cuckoo'],'pride':['Pride and Prejudice \u2013','Pride and Prejudice$'],'redblack':['Red and the Black'],'outlander':['Outlander'],'poirot':['Poirot'],'carbuncle':['Carbuncle'],'neighbor':['My Neighbor'],'miracle':['Miracle'],'nutcracker':['Nutcracker'],'grinch':['Grinch'],'skipping':['Skipping'],'polar':['Polar'],'magi':['Magi'],'nightbefore':['Night Before'],'potter':['Harry Potter'],'solace':['Solace'],'hobbit':['Hobbit'],'mistletoe':['Mistletoe'],'1984':['1984'],'letters':['Letters from'],'kingsmen':['King\u2019s Men'],'deadsouls':['Dead Souls'],'ficciones':['Ficciones'],'nights':['One Thousand'],'midnight':["Midnight's"],'tristram':['Tristram']}
+THEME=dict(l.rstrip('\n').split('|',1) for l in open(HERE+'/themes.txt',encoding='utf8') if '|' in l)
 def load():
     meta=json.load(open(HERE+'/data/spotify.json')); yt=json.load(open(HERE+'/data/youtube.json')); out=[]
     for f in ('songs1.txt','songs2.txt','songs3.txt'):
@@ -34,6 +35,7 @@ def load():
                 rx=re.compile('^'+re.escape(m[:-1])+'$' if m.endswith('$') else re.escape(m),re.I)
                 a=next(d for d in meta if rx.search(d['name'])); y=next((y for y in yt if rx.search(y[1])),None)
                 s['vers'].append(dict(album=a['album'],track=a['track'],sec=round(a['ms']/1000),date=a['date'],yt=y[2] if y else None,views=(y[4] or 0) if y else 0))
+            s['M']=THEME[s['slug']].replace("'",'\u2019')
             s['main']=s['vers'][0] if s['vers'] else None; s['views']=sum(v['views'] for v in s['vers'])
             out.append(s)
     return out
@@ -85,14 +87,14 @@ def images():
 images()
 # ---------- urls ----------
 def path(kind,slug=''):
-    base={'home':'','songs':'songs','song':f'songs/{slug}','shelf':f'shelves/{slug}','about':'about'}[kind]
+    base={'home':'','songs':'songs','song':f'songs/{slug}','shelf':f'shelves/{slug}','about':'about','teach':'songs-for-teaching-literature'}[kind]
     return base
 def url(kind,slug='',depth=0):
     b=path(kind,slug); up='../'*depth
     if PREVIEW: return up+(b.replace('/','-') if b else 'index')+'.html'
     return (up+(b+'/' if b else '')) or './'
 def canon(kind,slug=''): b=path(kind,slug); return SITE+'/'+(b+'/' if b else '')
-def depth(kind): return 0 if PREVIEW else {'home':0,'songs':1,'song':2,'shelf':2,'about':1}[kind]
+def depth(kind): return 0 if PREVIEW else {'home':0,'songs':1,'song':2,'shelf':2,'about':1,'teach':1}[kind]
 SVG_PLAY='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
 SP='https://open.spotify.com/track/'; WY='https://www.youtube.com/watch?v='
 def cover(s,D,size=320,lazy=True,sizes='(max-width:600px) 45vw, 260px',alt=None):
@@ -116,7 +118,7 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls=''):
 <header class="top"><a class="mark" href="{url('home','',k)}">Musical Summaries</a><nav aria-label="Main">{nav}</nav><button class="find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button></header>
 <main id="main">{body}</main>
 <footer><div class="wrap"><p class="big">Listen on Spotify and YouTube.</p><p class="cta"><a class="btn" href="{ARTIST}" target="_blank" rel="noopener me">Follow on Spotify</a><a class="btn line" href="{YT}" target="_blank" rel="noopener me">Subscribe on YouTube</a></p>
-<div class="fcols"><section><h2>Shelves</h2><ul>{shelf}</ul></section><section class="az"><h2>Every book, A to Z</h2><ul>{foot}</ul></section></div>
+<div class="fcols"><section><h2>Shelves</h2><ul>{shelf}<li><a href="{url('teach','',k)}">For teachers</a></li></ul></section><section class="az"><h2>Every book, A to Z</h2><ul>{foot}</ul></section></div>
 <p class="fine">Musical Summaries makes original songs inspired by books, using AI music tools. We are independent and are not affiliated with or endorsed by the authors, estates or publishers. We hope you read the books.</p></div></footer>
 <dialog class="search" aria-label="Search songs"><form method="dialog"><label for="q">Search by book, author or character</label><div class="row"><input id="q" type="search" autocomplete="off" placeholder="Try Scrooge, or Tolkien"><button value="close">Close</button></div></form><ul class="hits"></ul></dialog>
 <div class="dock" hidden><div class="dockbar"><p></p><span><a class="full">Read the story</a><a class="ytl" target="_blank" rel="noopener">YouTube</a><button type="button">Close</button></span></div><div class="frame"></div></div>
@@ -141,7 +143,7 @@ def spine(s,i):
     return f'''<li style="--c:{s['color']};--w:{max(w,30)}px;--h:{h}%"{' class="on"' if i==0 else ''}><a class="spine" href="{url('song',s['slug'],0)}"><span{' class="sm"' if len(s['title'])>27 else ''}>{E(s['title'])}</span></a><div class="out"><a href="{url('song',s['slug'],0)}" tabindex="-1" aria-hidden="true">{cover(s,'',size=640,lazy=i>0,sizes='340px',alt='')}</a>{play(s,' Preview','pill')}</div></li>'''
 fe=next(s for s in songs if s['slug']=='rebecca'); xmas=[s for s in rank if 'christmas' in s['shelves']]
 hi=rank[0]
-home=f'''<section class="hero"><div class="wrap"><h1>Songs that tell the story of great books</h1><div class="lead"><p>{len(live)} books, each one turned into a song you can hear in a few minutes. Pull one off the shelf.</p><button class="seek" type="button">Search by book, author or character</button></div></div>
+home=f'''<section class="hero"><div class="wrap"><h1>Songs that tell the story of great books</h1><div class="lead"><p>{len(live)} original songs based on books, each one a whole story in a few minutes. Pull one off the shelf.</p><button class="seek" type="button">Search by book, author or character</button></div></div>
 <div class="shelf" tabindex="0" role="group" aria-label="Bookshelf of songs, most played first"><ul>{''.join(spine(s,i) for i,s in enumerate(order))}</ul></div><div class="board"><p class="wrap">The thicker the spine, the longer the song. The first books on the shelf are the most played.</p></div></section>
 <section class="wrap most"><h2>Most played</h2><div class="split"><a class="lead1" href="{url('song',hi['slug'],0)}">{cover(hi,'',640,sizes='(max-width:800px) 92vw, 560px',alt='')}<strong>{E(hi['title'])}</strong><span>{E(first(hi['B']))}</span></a><ol class="list">{''.join(row(s,0,i+1) for i,s in enumerate(rank[:9]))}</ol></div></section>
 <section class="feature" style="--c:{fe['color']}"><div class="wrap"><div>{cover(fe,'',640,sizes='(max-width:800px) 92vw, 460px')}</div><div><h2>The story behind the song</h2><blockquote>The narrator never says her name in the book, and the song keeps her secret too.</blockquote><p>Every song here has a page about the book, where it came from, and how we decided what it should sound like. {E(fe['title'])} was slow gothic folk from the first line.</p><p><a class="btn" href="{url('song','rebecca',0)}">Read about {E(fe['title'])}</a></p></div></div></section>
@@ -149,18 +151,18 @@ home=f'''<section class="hero"><div class="wrap"><h1>Songs that tell the story o
 <section class="wrap"><h2>Browse the shelves</h2><ul class="rows">{''.join(f'<li><a href="{url("shelf",x[0],0)}"><strong>{E(x[1])}</strong><span>{sum(x[0] in s["shelves"] for s in songs)} songs</span></a></li>' for x in SHELVES)}</ul></section>
 <section class="wrap"><h2>Just released</h2><ul class="grid">{''.join(tile(s,0) for s in newest[:8])}</ul></section>
 <section class="next"><div class="wrap"><h2>Coming next</h2><p>These songs are written and on their way. Watch the first glimpse of each one on YouTube.</p><ul>{''.join(f'<li style="--c:{s["color"]}"><a href="{url("song",s["slug"],0)}"><strong>{E(s["title"])}</strong><span>{E(s["author"])}</span></a></li>' for s in soon)}</ul></div></section>'''
-page('home','','Musical Summaries: Songs That Tell the Story of Great Books',f'Hear {len(live)} books as songs. Preview each one, read the story behind the song, and listen on Spotify and YouTube, from The Great Gatsby to A Christmas Carol.',home,[{'@type':'WebSite','name':'Musical Summaries','url':SITE+'/'},GROUP,{'@type':'ItemList','name':'Most played book songs','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(rank[:10])]}],cls='home')
+page('home','','Songs Based on Books | Musical Summaries',f'{len(live)} original songs based on books, from The Great Gatsby to A Christmas Carol. Listen to each one, then read a summary and the story behind the song.',home,[{'@type':'WebSite','name':'Musical Summaries','url':SITE+'/'},GROUP,{'@type':'ItemList','name':'Most played book songs','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(rank[:10])]}],cls='home')
 # ---------- all songs ----------
 chips='<button type="button" data-f="" aria-pressed="true">All</button>'+''.join(f'<button type="button" data-f="{x[0]}" aria-pressed="false">{E(x[1])}</button>' for x in SHELVES)
 az=sorted(live,key=lambda s:re.sub(r'^(The|A) ','',s['title']))
-allp=f'''<section class="wrap head"><h1>All book songs</h1><p>Every book we have turned into a song, A to Z. Choose a shelf, or type a title, author or character.</p><label class="filter"><span>Find a song</span><input id="filter" type="search" autocomplete="off" placeholder="Orwell"></label><div class="chips" role="group" aria-label="Shelves">{chips}</div><p class="count" role="status">{len(az)} songs</p></section>
+allp=f'''<section class="wrap head"><h1>Songs based on books, A to Z</h1><p>Every book we have turned into a song, A to Z. Choose a shelf, or type a title, author or character.</p><label class="filter"><span>Find a song</span><input id="filter" type="search" autocomplete="off" placeholder="Orwell"></label><div class="chips" role="group" aria-label="Shelves">{chips}</div><p class="count" role="status">{len(az)} songs</p></section>
 <section class="wrap"><ul class="grid all">{''.join(tile(s,depth('songs')).replace('<li class="tile"',f'<li class="tile" data-s="{s["slug"]}"') for s in az)}</ul><p class="none" hidden>No song matches that yet. Try an author, or a character such as Scrooge.</p></section>'''
-page('songs','','All Book Songs, A to Z | Musical Summaries',f'Browse all {len(live)} songs based on books, from classics and children\u2019s stories to fantasy and mysteries. Preview each song and read the story behind it.',allp,[{'@type':'CollectionPage','name':'All book songs','url':canon('songs'),'isPartOf':{'@id':SITE+'/#artist'}},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(az)]},crumbs(('Home',SITE+'/'),('All songs',canon('songs')))])
+page('songs','','List of Songs Based on Books, A to Z | Musical Summaries',f'Browse all {len(live)} songs based on books, from classics and children\u2019s stories to fantasy and mysteries. Preview each song and read the story behind it.',allp,[{'@type':'CollectionPage','name':'All book songs','url':canon('songs'),'isPartOf':{'@id':SITE+'/#artist'}},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(az)]},crumbs(('Home',SITE+'/'),('All songs',canon('songs')))])
 # ---------- shelves ----------
 for x in SHELVES:
     k=depth('shelf'); D='../'*k; ms=[s for s in rank if x[0] in s['shelves']]; ns=[s for s in soon if x[0] in s['shelves']]
     b=f'''<section class="wrap head"><h1>{E(x[2])}</h1><p>{E(x[3].replace("'",'’'))}</p></section><section class="wrap"><ul class="stories">{''.join(f"""<li><a href="{url('song',s['slug'],k)}">{cover(s,D,alt='')}</a><div><h2><a href="{url('song',s['slug'],k)}">{E(s['title'])}</a></h2><p class="by">{E(s['author'])}, {mmss(s['main']['sec'])}</p><p>{E(first(s['S']))}</p>{play(s,' Preview','pill')}</div></li>""" for s in ms)}</ul>{'<h2>Coming next to this shelf</h2><ul class="plain">'+''.join(f'<li><a href="{url("song",s["slug"],k)}">{E(s["title"])}</a> by {E(s["author"])}</li>' for s in ns)+'</ul>' if ns else ''}<h2>Other shelves</h2><ul class="plain inline">{''.join(f'<li><a href="{url("shelf",y[0],k)}">{E(y[1])}</a></li>' for y in SHELVES if y!=x)}</ul></section>'''
-    page('shelf',x[0],x[2][0]+re.sub(r'\b(based|on|and)\b|(\b[a-z])',lambda m:m.group(1) or m.group(2).upper(),x[2][1:]).replace('\u2019S','\u2019s')+' | Musical Summaries',clip(x[3],155),b,[{'@type':'CollectionPage','name':x[2],'url':canon('shelf',x[0]),'description':x[3]},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(ms)]},crumbs(('Home',SITE+'/'),(x[1],canon('shelf',x[0])))])
+    page('shelf',x[0],' '.join(w if w in ('and','on') else w[0].upper()+w[1:] for w in x[2].split())+' | Musical Summaries',clip(x[3],155),b,[{'@type':'CollectionPage','name':x[2],'url':canon('shelf',x[0]),'description':x[3]},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(ms)]},crumbs(('Home',SITE+'/'),(x[1],canon('shelf',x[0])))])
 # ---------- songs ----------
 def related(s):
     return sorted([o for o in live if o is not s],key=lambda o:(-(len(set(o['shelves'])&set(s['shelves']))*2+(o['author']==s['author'])*5+(o['shelves'][0]==s['shelves'][0])),abs(rank.index(o)-(rank.index(s) if s in rank else 0))))[:4]
@@ -182,7 +184,7 @@ for s in songs:
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
     facts=[('Book',T),('Author',by),('First published',E(ys))]+([('Song length',' and '.join(words(v['sec']) for v in vs)),('Song released',' and '.join(SD(v['date']) for v in vs))] if m else [('Song','Coming next')])+[('Shelves',', '.join(f'<a href="{url("shelf",x,k)}">{E(SN[x][1])}</a>' for x in s['shelves']))]
     body=f'''<article style="--c:{s['color']}"><section class="songhero"><div class="wrap"><div class="art">{art}</div><div class="txt"><h1>{T}</h1><p class="sub">{'A song' if m else 'A song on its way'} by Musical Summaries, based on the book by {by}</p>{listen}</div></div></section>
-<div class="wrap cols"><section class="story"><h2>What {T} is about</h2><p>{E(s['S'])}</p><h2>Where the book came from</h2><p>{E(s['O'])}</p></section><aside><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in facts)}</dl></aside></div>
+<div class="wrap cols"><section class="story"><h2>{T}: a short summary</h2><p>{E(s['S'])}</p><h2>What {T} means</h2><p>{E(s['M'])}</p><h2>Where the book came from</h2><p>{E(s['O'])}</p></section><aside><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in facts)}</dl></aside></div>
 <section class="behind"><div class="wrap"><h2>The story behind the song</h2><p>{E(s['B'])}</p></div></section>{video}
 <section class="wrap"><h2>If you liked {T}</h2><ul class="grid four">{''.join(tile(o,k) for o in related(s))}</ul></section></article>'''
     ld=[crumbs(('Home',SITE+'/'),('All songs',canon('songs')),(s['title'],canon('song',s['slug'])))]
@@ -191,8 +193,8 @@ for s in songs:
     if m:
         for v in vs: ld.insert(0,{'@type':'MusicRecording','name':s['title'],'url':canon('song',s['slug']),'byArtist':{'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','url':SITE+'/'},'duration':f"PT{v['sec']//60}M{v['sec']%60}S",'datePublished':v['date'],'image':f"{SITE}/img/{s['slug']}-640.webp",'sameAs':[SP+v['track']]+([WY+v['yt']] if v['yt'] else []),'isBasedOn':book,'description':first(s['B'])})
     else: ld.insert(0,dict(book,description=first(s['S'])))
-    t=f"{s['title']} Song: The Story Behind the Song"; t=t if len(t)>46 else t+' | Musical Summaries'
-    d=clip(f"Hear {s['title']} by {s['author']} as a song. "+('Preview it, read' if m else 'Read')+' the story, the book\u2019s origins and the story behind the song.'+(' On Spotify and YouTube.' if m else ''),160)
+    t=next((x for x in (f"{s['title']} by {s['author']}: Song Summary and Meaning",f"{s['title']}: Song Summary and Meaning") if len(x)<=62),f"{s['title']}: Song Summary")
+    d=clip(f"{s['title']} by {s['author']} as a song. "+('Listen, then read' if m else 'Read')+' a short summary, what the book means, and the story behind the song.'+(' On Spotify and YouTube.' if m else ''),160)
     page('song',s['slug'],t,d,body,ld,og=s['slug'],cls='song')
 # ---------- about ----------
 ab=f'''<section class="wrap head"><h1>We turn books into songs</h1><p>Turning books into music: stories, themes and characters, carried by a tune. Listen to the story.</p></section>
@@ -201,6 +203,14 @@ ab=f'''<section class="wrap head"><h1>We turn books into songs</h1><p>Turning bo
 <h2>How we make them</h2><p>Musical Summaries is a small project from British Columbia, Canada. The songs are created with the help of AI music tools and shaped by people who love books. Every song is new, written for its book. We would rather tell you that than leave you wondering.</p>
 <h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p></section>'''
 page('about','','About Musical Summaries: How We Turn Books Into Songs','Musical Summaries turns whole books into original songs. Learn how each book gets its sound, how the songs are made, and which one to hear first.',ab,[{'@type':'AboutPage','name':'About Musical Summaries','url':canon('about')},GROUP])
+# ---------- teachers ----------
+kt=depth('teach'); Dt='../'*kt
+TS=['great-gatsby','animal-farm','nineteen-eighty-four','oedipus-rex','medea','pride-and-prejudice','christmas-carol','oliver-twist','gift-of-the-magi','my-antonia','kite-runner','cuckoos-nest','charlottes-web','lion-witch-wardrobe','the-hobbit','gullivers-travels']
+tl=[next(s for s in live if s['slug']==x) for x in TS]
+tb=f"""<section class="wrap head"><h1>Songs for teaching literature</h1><p>Each of these songs follows one book on the reading list. Play it before a unit to set the scene, or after one to help the story stay.</p></section>
+<section class="wrap prose"><h2>Three ways to use a song in class</h2><p><strong>Before reading.</strong> Play the song once. Ask students to write down every person, place and object they hear, then guess what the book is about. Keep the guesses and check them at the end.</p><p><strong>During reading.</strong> Stop after a key chapter and ask which moment deserves a verse. What would the chorus say, and why does it need repeating?</p><p><strong>After reading.</strong> Ask what the song left out. Then ask who is singing, and how the story would change if another character took the microphone. It is a gentle way into narrator, tone and theme.</p><p>Every page has a short summary, the main ideas and the history of the book. Our songs usually stop before the ending, and they do not replace reading. Please listen first to check that a song suits your class, since some of these books deal with violence and grief.</p></section>
+<section class="wrap"><h2>Songs by book</h2><ul class="stories">{''.join(f"""<li><a href="{url('song',s['slug'],kt)}">{cover(s,Dt,alt='')}</a><div><h2><a href="{url('song',s['slug'],kt)}">{E(s['title'])}</a></h2><p class="by">{E(s['author'])}, {mmss(s['main']['sec'])}</p><p>{E(s['M'])}</p>{play(s,' Preview','pill')}</div></li>""" for s in tl)}</ul></section>"""
+page('teach','','Songs for Teaching Literature | Musical Summaries','Songs for teaching literature, matched to books on the reading list. Three classroom activities, plus a song, summary and main ideas for each book.',tb,[{'@type':'CollectionPage','name':'Songs for teaching literature','url':canon('teach')},crumbs(('Home',SITE+'/'),('Songs for teaching literature',canon('teach')))])
 # ---------- assets ----------
 os.makedirs(OUT+'/fonts',exist_ok=True)
 for f in ('caprasimo.woff2','figtree.woff2'): shutil.copy(f'{HERE}/fonts/{f}',OUT+'/fonts/')
@@ -208,7 +218,7 @@ for f in ('style.css','app.js','icon.svg'): shutil.copy(f'{HERE}/{f}',OUT)
 idx=[dict(t=s['title'],a=s['author'],u=url('song',s['slug'],0),s=s['slug'],f=s['shelves'],k=(s['S']).lower(),i=1 if s['main'] else 0,c=s['color']) for s in rank+soon]
 open(OUT+'/data.js','w',encoding='utf8').write('window.SONGS='+json.dumps(idx,ensure_ascii=False)+';')
 if not PREVIEW:
-    U=[('home',''),('songs',''),('about','')]+[('shelf',x[0]) for x in SHELVES]+[('song',s['slug']) for s in songs]
+    U=[('home',''),('songs',''),('about',''),('teach','')]+[('shelf',x[0]) for x in SHELVES]+[('song',s['slug']) for s in songs]
     today=os.environ.get('BUILD_DATE',datetime.date.today().isoformat())
     open(OUT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'\n<url><loc>{canon(*u)}</loc><lastmod>{today}</lastmod></url>' for u in U)+'\n</urlset>\n')
     open(OUT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')

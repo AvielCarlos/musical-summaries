@@ -1,0 +1,56 @@
+great-gatsby|Money can buy the party but not the past. Gatsby believes he can repeat a perfect moment, and the book asks what it costs to love a dream more than a person.
+handmaids-tale|Freedom is taken a little at a time, often by people who say it is for your own good. Memory, language and small acts of refusal are how Offred stays herself.
+animal-farm|Power corrupts when nobody is allowed to question it. A revolution can keep its slogans and lose everything they meant.
+diary-of-a-wimpy-kid|Growing up means noticing how you treat your friends. Greg wants to be popular, and he keeps missing the person who already likes him.
+48-laws-of-power|Power is a game that people play whether or not they admit it. Read as advice or as a defence, the book asks you to watch what people do rather than what they say.
+rebecca|Jealousy can make a ghost out of anyone. The new wife compares herself with a woman she has never met, and nearly loses herself to a story that others are telling.
+watership-down|A home is something you build with others. Good leaders listen to every voice, including the smallest and most frightened.
+medea|Betrayal and injustice can turn love into something terrible. Euripides asks what happens to a person who is left with no rights, no home and no way back.
+kite-runner|Guilt does not fade because you move away from it. The novel is about friendship across a class divide, and whether a wrong can ever be put right.
+charlottes-web|Friendship gives a short life its meaning. Charlotte shows that love can be practical, clever and quiet, and that it goes on after someone is gone.
+oliver-twist|Goodness can survive cruelty, but nobody should have to test it. Dickens blames poverty on the people who profit from it, not on the poor.
+gone-with-the-wind|Survival has a price. Scarlett can outlast a war, but she is slow to see what she loves until it is walking away.
+christmas-carol|It is not too late to change. Money kept to yourself is worth very little, and generosity is good for the one who gives.
+my-antonia|The places and people of our early years stay with us for life. Cather honours immigrant women whose strength built a country that rarely wrote about them.
+the-bible|Its many books return to creation, failure, justice, mercy and hope. Readers of different faiths draw different lessons from it, and have done for thousands of years.
+faust|Endless striving is both what is best in us and what is most dangerous. Goethe asks whether a person who is never satisfied can be saved.
+education-of-henry-adams|School prepares us for the world that has just ended. Adams wonders how anyone can learn fast enough when machines keep speeding history up.
+gullivers-travels|Pride makes people ridiculous. Seen from very high up, very far down, or from a stable, human quarrels look smaller than we think.
+oedipus-rex|We cannot see our own lives clearly. The play sets fate against free will, and shows a man brave enough to want the truth whatever it does to him.
+wind-in-the-willows|Friends, home and a river are enough. The book weighs the pull of adventure against the comfort of a warm kitchen, and forgives a friend who behaves badly.
+lion-witch-wardrobe|Betrayal can be forgiven, though it is never free. Courage, sacrifice and hope bring the spring back to a frozen country.
+cuckoos-nest|Who decides what is sane? One loud, flawed man teaches others that they are allowed to laugh, and the institution cannot permit it.
+pride-and-prejudice|First impressions are often wrong. Elizabeth and Darcy each have to see their own faults before they can see each other.
+red-and-the-black|Ambition teaches Julien to perform, and hypocrisy rewards him for it. He finds out late which of his feelings were real.
+outlander|Loyalty can pull a person in two directions at once. Claire has to decide which life is hers when both of them are true.
+hercule-poirots-christmas|Families gather at Christmas with their old grievances. Greed and blood ties make this a story about what we inherit, for better or worse.
+blue-carbuncle|Mercy can be wiser than punishment. In the season of forgiveness, Holmes asks what justice is supposed to achieve.
+how-my-neighbor-stole-christmas|Grief can look like grumpiness. Letting people in is the hard part, and it helps if they bring cocoa.
+miracle-on-34th-street|Faith means believing when common sense tells you not to. The story puts kindness and imagination up against a very practical world.
+nutcracker-and-mouse-king|Children see things that adults explain away. Marie's kindness to something broken is what makes the magic real.
+how-the-grinch-stole-christmas|Christmas does not come from a shop. The Grinch learns that joy and belonging are left when everything else has been taken.
+skipping-christmas|Traditions can be tiring, and they are also how a community looks after itself. The neighbours who drive you mad may be the ones who turn up.
+polar-express|Belief is a kind of hearing, and it can be lost. The story asks grown-ups to keep a little of it.
+gift-of-the-magi|The best gifts cost the giver something. Della and Jim give up what they value most, and end up knowing exactly how much they are loved.
+night-before-christmas|Wonder is worth staying awake for. The poem turned Saint Nicholas into a merry visitor and gave families a shared picture of Christmas Eve.
+harry-potter-sorcerers-stone|Love protects, and friends are the family you find. Our choices show who we are more than our talents do.
+solace|People can comfort each other without fixing anything. The novel is about lost children, old mistakes and small acts of care.
+the-hobbit|Small, ordinary people have more courage than they think. The book sets the love of home against the lure of gold.
+murder-under-the-mistletoe|The obvious suspect is not always the guilty one. Cleo has to weigh what people say against what they have to hide.
+nineteen-eighty-four|Whoever controls language and the past controls the present. Orwell warns that truth and private feeling need defending.
+letters-from-father-christmas|Imagination is a way of loving someone. The letters show a father keeping wonder alive for his children through hard years.
+all-the-kings-men|Good ends do not wash bad means clean. Every action travels along the web, and Jack learns that he is responsible for his strand.
+dead-souls|Greed empties people while they are still alive. Gogol wonders who the dead souls really are, the names on the list or the men selling them.
+ficciones|Reality may be only one version of the story. Borges plays with infinity, memory and identity, and with the idea that reading is a kind of writing.
+one-thousand-and-one-nights|Stories can save lives. Scheherazade answers violence with curiosity, and slowly teaches a king to be human.
+midnights-children|A person and a country can share one fate. Saleem's story is about memory, identity and how many voices one nation holds.
+tristram-shandy|Life refuses to be told in a straight line. The digressions are the point, and so is kindness to people with strange hobbies.
+coraline|Being brave means being scared and doing it anyway. A world that gives you everything you want may want something back.
+the-little-prince|What matters most cannot be seen or counted. We become responsible for the ones we love, and that is what makes them unlike any other.
+alice-in-wonderland|Growing up is confusing, and the rules adults live by are often nonsense. Alice learns to trust her own good sense.
+twilight|First love can feel like danger and safety together. The story is about desire, self-control and choosing a life that others would not.
+dracula|Old fears return in modern times. Friendship, trust and shared knowledge are what the hunters have against something much stronger than they are.
+frankenstein|Creating something makes you responsible for it. The creature becomes cruel after he is refused kindness, and the reader has to decide who the monster is.
+game-of-thrones|Honour is dangerous in a place where nobody else is keeping the rules. While families fight for a crown, the real threat comes from somewhere colder.
+to-kill-a-mockingbird|You understand a person when you try to see things their way. The novel is about racial injustice, conscience and losing with your integrity intact.
+lord-of-the-rings|Power must be given up, because nobody can use it safely. Ordinary friendship and mercy do what armies cannot.
