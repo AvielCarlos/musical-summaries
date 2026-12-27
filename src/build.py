@@ -45,6 +45,17 @@ SD=lambda d:datetime.date.fromisoformat(d).strftime('%-d %B %Y')
 mmss=lambda n:f'{n//60}:{n%60:02d}'
 words=lambda n:f'{n//60} min {n%60:02d} s'
 LAST=max(max(v['date'] for v in s['vers']) for s in live)
+# ---------- SEO genome: which wording each song page is testing (see GENOME.md) ----------
+import genome
+GENOME=genome.load(HERE+'/genome.json')
+GA4=json.load(open(HERE+'/site.json')).get('ga4','')
+if GA4 and not re.fullmatch(r'G-[A-Z0-9]{6,12}',GA4): sys.exit('site.json: ga4 must look like G-XXXXXXXXXX')
+# Visit counts: no ads, and visitors in Europe are not given a cookie (Google's consent mode).
+EU='AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split()
+GA='' if PREVIEW or not GA4 else f"""<script>window.dataLayer=[];function gtag(){{dataLayer.push(arguments)}}
+gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'}});
+gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:{json.dumps(EU)}}});
+gtag('js',new Date());gtag('config','{GA4}',{{allow_google_signals:false}})</script><script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>"""
 # ---------- images ----------
 HUES={}
 def vivid(im):
@@ -122,7 +133,7 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls=''):
 <p class="fine">Musical Summaries makes original songs inspired by books, using AI music tools. We are independent and are not affiliated with or endorsed by the authors, estates or publishers. We hope you read the books.</p></div></footer>
 <dialog class="search" aria-label="Search songs"><form method="dialog"><label for="q">Search by book, author or character</label><div class="row"><input id="q" type="search" autocomplete="off" placeholder="Try Scrooge, or Tolkien"><button value="close">Close</button></div></form><ul class="hits"></ul></dialog>
 <div class="dock" hidden><div class="dockbar"><p></p><span><a class="full">Read the story</a><a class="ytl" target="_blank" rel="noopener">YouTube</a><button type="button">Close</button></span></div><div class="frame"></div></div>
-<script src="{D}data.js" defer></script><script src="{D}app.js" defer></script></body></html>'''
+<script src="{D}data.js" defer></script><script src="{D}app.js" defer></script>{GA}</body></html>'''
     b=path(kind,slug); f=os.path.join(OUT,url(kind,slug,0)) if PREVIEW else os.path.join(OUT,b,'index.html')
     os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8').write(h)
 def crumbs(*xs): return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate(xs)]}
@@ -182,9 +193,11 @@ for s in songs:
         listen=f'<p>The full song is on its way to Spotify and YouTube. Until then, here is a first glimpse.</p><p class="cta"><a class="btn" href="https://www.youtube.com/shorts/{s["short"]}" target="_blank" rel="noopener">Watch the Short on YouTube</a><a class="btn line" href="{ARTIST}" target="_blank" rel="noopener">Follow on Spotify</a></p>'
         art=f'<div class="blank" aria-hidden="true"><span>{T}</span></div>'; vid=s['short']
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
+    g=genome.express(s,GENOME,first,clip)
+    blocks=[f"<h2>{T}: a short summary</h2><p>{E(s['S'])}</p>",f"<h2>What {T} means</h2><p>{E(s['M'])}</p>"]
     facts=[('Book',T),('Author',by),('First published',E(ys))]+([('Song length',' and '.join(words(v['sec']) for v in vs)),('Song released',' and '.join(SD(v['date']) for v in vs))] if m else [('Song','Coming next')])+[('Shelves',', '.join(f'<a href="{url("shelf",x,k)}">{E(SN[x][1])}</a>' for x in s['shelves']))]
-    body=f'''<article style="--c:{s['color']}"><section class="songhero"><div class="wrap"><div class="art">{art}</div><div class="txt"><h1>{T}</h1><p class="sub">{'A song' if m else 'A song on its way'} by Musical Summaries, based on the book by {by}</p>{listen}</div></div></section>
-<div class="wrap cols"><section class="story"><h2>{T}: a short summary</h2><p>{E(s['S'])}</p><h2>What {T} means</h2><p>{E(s['M'])}</p><h2>Where the book came from</h2><p>{E(s['O'])}</p></section><aside><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in facts)}</dl></aside></div>
+    body=f'''<article data-song="{s['slug']}" data-angle="{genome.angle(s,GENOME)}" style="--c:{s['color']}"><section class="songhero"><div class="wrap"><div class="art">{art}</div><div class="txt"><h1>{T}</h1><p class="sub">{E(g['sub'])}</p>{listen}</div></div></section>
+<div class="wrap cols"><section class="story">{''.join(blocks if not g['meaning_first'] else blocks[::-1])}<h2>Where the book came from</h2><p>{E(s['O'])}</p></section><aside><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in facts)}</dl></aside></div>
 <section class="behind"><div class="wrap"><h2>The story behind the song</h2><p>{E(s['B'])}</p></div></section>{video}
 <section class="wrap"><h2>If you liked {T}</h2><ul class="grid four">{''.join(tile(o,k) for o in related(s))}</ul></section></article>'''
     ld=[crumbs(('Home',SITE+'/'),('All songs',canon('songs')),(s['title'],canon('song',s['slug'])))]
@@ -193,16 +206,14 @@ for s in songs:
     if m:
         for v in vs: ld.insert(0,{'@type':'MusicRecording','name':s['title'],'url':canon('song',s['slug']),'byArtist':{'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','url':SITE+'/'},'duration':f"PT{v['sec']//60}M{v['sec']%60}S",'datePublished':v['date'],'image':f"{SITE}/img/{s['slug']}-640.webp",'sameAs':[SP+v['track']]+([WY+v['yt']] if v['yt'] else []),'isBasedOn':book,'description':first(s['B'])})
     else: ld.insert(0,dict(book,description=first(s['S'])))
-    t=next((x for x in (f"{s['title']} by {s['author']}: Song Summary and Meaning",f"{s['title']}: Song Summary and Meaning") if len(x)<=62),f"{s['title']}: Song Summary")
-    d=clip(f"{s['title']} by {s['author']} as a song. "+('Listen, then read' if m else 'Read')+' a short summary, what the book means, and the story behind the song.'+(' On Spotify and YouTube.' if m else ''),160)
-    page('song',s['slug'],t,d,body,ld,og=s['slug'],cls='song')
+    page('song',s['slug'],g['title'],g['desc'],body,ld,og=s['slug'],cls='song')
 # ---------- about ----------
 ab=f'''<section class="wrap head"><h1>We turn books into songs</h1><p>Turning books into music: stories, themes and characters, carried by a tune. Listen to the story.</p></section>
 <section class="wrap prose"><h2>What a musical summary is</h2><p>It is a whole book in one song. Each one follows the real story, with its people and places and turning points, so a listener who knows the book will recognize it and a listener who does not will want to find out what happens. We usually stop just before the ending. That part belongs to the author.</p>
 <h2>How a song gets its sound</h2><p>The book decides. We ask when and where it is set, who is telling it, and what the air feels like. A Greek tragedy gets a chorus of men and a bouzouki. A Victorian mystery gets a parlour piano and a raised eyebrow. A farm in Maine gets a fiddle. Then we choose the voice that would be telling the story, and we let it speak.</p>
 <h2>How we make them</h2><p>Musical Summaries is a small project from British Columbia, Canada. The songs are created with the help of AI music tools and shaped by people who love books. Every song is new, written for its book. We would rather tell you that than leave you wondering.</p>
 <h2>Who is behind it</h2><p>Musical Summaries is made by Aviel Carlos in Victoria, British Columbia, who also built <a href="https://aventi.app/">Aventi, a guide to things to do in Victoria</a>, and keeps <a href="https://linktr.ee/Avielcarlos" rel="me">links to more music and projects</a> in one place.</p>
-<h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p></section>'''
+<h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p>'''+('' if not GA4 else '<h2>What we count</h2><p>We use Google Analytics to count visits, song previews and taps on the Spotify and YouTube links, so we know which songs people enjoy. We show no ads. Visitors in Europe are counted without cookies. The Spotify and YouTube players follow their own privacy rules.</p>')+'''</section>'''
 page('about','','About Musical Summaries: How We Turn Books Into Songs','Musical Summaries turns whole books into original songs. Learn how each book gets its sound, how the songs are made, and which one to hear first.',ab,[{'@type':'AboutPage','name':'About Musical Summaries','url':canon('about')},GROUP])
 # ---------- teachers ----------
 kt=depth('teach'); Dt='../'*kt

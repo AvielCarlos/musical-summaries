@@ -1,0 +1,70 @@
+{
+ "round": 1,
+ "started": null,
+ "default": "control",
+ "tests": "The angle of the title, description, first line and section order",
+ "rules": {
+  "min_days": 28,
+  "max_days": 84,
+  "min_impressions_per_group": 300,
+  "min_clicks_total": 30,
+  "min_lift": 0.2,
+  "max_chance": 0.1
+ },
+ "groups": {
+  "control": [
+   "charlottes-web",
+   "dead-souls",
+   "diary-of-a-wimpy-kid",
+   "faust",
+   "ficciones",
+   "great-gatsby",
+   "gullivers-travels",
+   "harry-potter-sorcerers-stone",
+   "how-the-grinch-stole-christmas",
+   "lion-witch-wardrobe",
+   "midnights-children",
+   "night-before-christmas",
+   "nineteen-eighty-four",
+   "nutcracker-and-mouse-king",
+   "one-thousand-and-one-nights",
+   "skipping-christmas"
+  ],
+  "meaning": [
+   "48-laws-of-power",
+   "animal-farm",
+   "cuckoos-nest",
+   "education-of-henry-adams",
+   "gift-of-the-magi",
+   "gone-with-the-wind",
+   "how-my-neighbor-stole-christmas",
+   "kite-runner",
+   "murder-under-the-mistletoe",
+   "oedipus-rex",
+   "polar-express",
+   "rebecca",
+   "red-and-the-black",
+   "the-bible",
+   "the-hobbit"
+  ],
+  "story": [
+   "all-the-kings-men",
+   "blue-carbuncle",
+   "christmas-carol",
+   "handmaids-tale",
+   "hercule-poirots-christmas",
+   "letters-from-father-christmas",
+   "medea",
+   "miracle-on-34th-street",
+   "my-antonia",
+   "oliver-twist",
+   "outlander",
+   "pride-and-prejudice",
+   "solace",
+   "tristram-shandy",
+   "watership-down",
+   "wind-in-the-willows"
+  ]
+ },
+ "history": []
+}
