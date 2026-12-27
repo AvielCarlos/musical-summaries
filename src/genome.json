@@ -1,6 +1,6 @@
 {
  "round": 1,
- "started": null,
+ "started": "2026-12-27",
  "default": "control",
  "tests": "The angle of the title, description, first line and section order",
  "rules": {
