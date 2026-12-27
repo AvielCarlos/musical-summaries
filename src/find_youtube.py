@@ -17,6 +17,7 @@ for q in (f'{sys.argv[1]} Musical Summaries',f'Musical Summaries {sys.argv[1]} s
     d=json.loads(curl('-H','Content-Type: application/json','-H','Origin: https://music.youtube.com',f'https://music.youtube.com/youtubei/v1/search?key={key}','-d',json.dumps(b)) or '{}')
     for k in('musicResponsiveListItemRenderer','musicCardShelfRenderer'):
         for x in walk(d,k,[]):
-            j=json.dumps(x); t=''.join(r['text']+' ' for r in walk(x,'runs',[]) for r in r if 'text' in r); v=re.search(r'"videoId": "([\w-]{11})"',j)
+            j=json.dumps(x); t=''.join(r['text']+' ' for rs in walk(x,'runs',[]) for r in rs if 'text' in r); v=re.search(r'"videoId": "([\w-]{11})"',j)
             if v and 'Musical Summaries' in t and 'Song' in t: seen[v[1]]=t[:90]
 for v,t in seen.items(): print(v,t)
+if not seen: print('nothing yet')
