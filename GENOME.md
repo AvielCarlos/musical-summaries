@@ -21,4 +21,4 @@ Each released song page belongs to one of three groups. The groups test the angl
 A winner becomes the new default, and two new angles are drafted for the next round. Avi approves every round before it is published.
 
 ## Looks
-Not tested yet. It starts at roughly 1,000 visits a month, using the Analytics events `song_preview`, `spotify_tap` and `youtube_tap`. Put the Measurement ID in `src/site.json`.
+Not tested yet. It starts at roughly 1,000 visits a month, using the Analytics events `song_preview`, `spotify_tap`, `youtube_tap` and `apple_tap`. Put the Measurement ID in `src/site.json`.

@@ -128,7 +128,7 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls=''):
 <body class="{cls}" data-base="{D}" data-embed="{'off' if PREVIEW else 'on'}"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="mark" rel="home" href="{url('home','',k)}">Musical Summaries</a><nav aria-label="Main">{nav}</nav><button class="find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button></header>
 <main id="main">{body}</main>
-<footer><div class="wrap"><p class="big">Listen on Spotify and YouTube.</p><p class="cta"><a class="btn" href="{ARTIST}" target="_blank" rel="noopener me">Follow on Spotify</a><a class="btn line" href="{YT}" target="_blank" rel="noopener me">Subscribe on YouTube</a></p>
+<footer><div class="wrap"><p class="big">Listen on Spotify, YouTube and Apple Music.</p><p class="cta"><a class="btn" href="{ARTIST}" target="_blank" rel="noopener me">Follow on Spotify</a><a class="btn line" href="{YT}" target="_blank" rel="noopener me">Subscribe on YouTube</a><a class="btn line" href="{AM}" target="_blank" rel="noopener me">Follow on Apple Music</a></p>
 <div class="fcols"><section><h2>Shelves</h2><ul>{shelf}<li><a href="{url('teach','',k)}">For teachers</a></li></ul></section><section class="az"><h2>Every book, A to Z</h2><ul>{foot}</ul></section></div>
 <p class="fine">Musical Summaries makes original songs inspired by books, using AI music tools. We are independent and are not affiliated with or endorsed by the authors, estates or publishers. We hope you read the books.</p></div></footer>
 <dialog class="search" aria-label="Search songs"><form method="dialog"><label for="q">Search by book, author or character</label><div class="row"><input id="q" type="search" autocomplete="off" placeholder="Try Scrooge, or Tolkien"><button value="close">Close</button></div></form><ul class="hits"></ul></dialog>
@@ -137,6 +137,10 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls=''):
     b=path(kind,slug); f=os.path.join(OUT,url(kind,slug,0)) if PREVIEW else os.path.join(OUT,b,'index.html')
     os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8').write(h)
 def crumbs(*xs): return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate(xs)]}
+# Apple Music: song ids by Spotify track. geo.music.apple.com opens the visitor's own country's store.
+APPLE=json.load(open(HERE+'/data/apple.json'))
+AM='https://geo.music.apple.com/artist/musical-summaries/1863788383'
+def apple(v): x=APPLE.get(v['track']); return f"https://geo.music.apple.com/album/{x['album']}?i={x['song']}" if x else ''
 GROUP={'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','url':SITE+'/','image':SITE+'/og/home.jpg','description':'Original songs that tell the stories of great books.','sameAs':[ARTIST,YT,'https://music.apple.com/us/artist/musical-summaries/1863788383','https://www.instagram.com/musicalsummaries/','https://www.facebook.com/musicalsummaries/']}
 def tile(s,k): 
     D='../'*k; return f'''<li class="tile"><a href="{url('song',s['slug'],k)}">{cover(s,D,alt='')}<strong>{E(s['title'])}</strong><span>{E(s['author'])}</span></a>{play(s)}</li>'''
@@ -182,7 +186,7 @@ for s in songs:
     def players(v,i):
         lab='' if len(vs)==1 else f'<h3>{["Version one","Version two"][i]}, {SD(v["date"])}</h3>'
         sp='' if PREVIEW else f'<iframe title="Spotify preview of {T}" src="https://open.spotify.com/embed/track/{v["track"]}" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'
-        links=f'<p class="cta"><a class="btn" href="{SP}{v["track"]}" target="_blank" rel="noopener">Listen on Spotify</a>'+(f'<a class="btn line" href="{WY}{v["yt"]}" target="_blank" rel="noopener">Listen on YouTube</a>' if v['yt'] else f'<a class="btn line" href="{YT}" target="_blank" rel="noopener">Our YouTube channel</a>')+'</p>'
+        links=f'<p class="cta"><a class="btn" href="{SP}{v["track"]}" target="_blank" rel="noopener">Listen on Spotify</a>'+(f'<a class="btn line" href="{WY}{v["yt"]}" target="_blank" rel="noopener">Listen on YouTube</a>' if v['yt'] else f'<a class="btn line" href="{YT}" target="_blank" rel="noopener">Our YouTube channel</a>')+(f'<a class="btn line" href="{apple(v)}" target="_blank" rel="noopener">Listen on Apple Music</a>' if apple(v) else '')+'</p>'
         return lab+sp+links
     if m:
         vv=sorted(vs,key=lambda v:v['date']); vs=vv
@@ -204,7 +208,7 @@ for s in songs:
     book={'@type':'Book','name':s['title'],'author':{'@type':'Person' if 'author' not in s['author'] else 'Organization','name':s['author']}}
     if s['year'].isdigit(): book['datePublished']=s['year']
     if m:
-        for v in vs: ld.insert(0,{'@type':'MusicRecording','name':s['title'],'url':canon('song',s['slug']),'byArtist':{'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','url':SITE+'/'},'duration':f"PT{v['sec']//60}M{v['sec']%60}S",'datePublished':v['date'],'image':f"{SITE}/img/{s['slug']}-640.webp",'sameAs':[SP+v['track']]+([WY+v['yt']] if v['yt'] else []),'isBasedOn':book,'description':first(s['B'])})
+        for v in vs: ld.insert(0,{'@type':'MusicRecording','name':s['title'],'url':canon('song',s['slug']),'byArtist':{'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','url':SITE+'/'},'duration':f"PT{v['sec']//60}M{v['sec']%60}S",'datePublished':v['date'],'image':f"{SITE}/img/{s['slug']}-640.webp",'sameAs':[SP+v['track']]+([WY+v['yt']] if v['yt'] else [])+([apple(v).replace('geo.music','music').replace('/album/','/us/album/')] if apple(v) else []),'isBasedOn':book,'description':first(s['B'])})
     else: ld.insert(0,dict(book,description=first(s['S'])))
     page('song',s['slug'],g['title'],g['desc'],body,ld,og=s['slug'],cls='song')
 # ---------- about ----------
@@ -213,7 +217,7 @@ ab=f'''<section class="wrap head"><h1>We turn books into songs</h1><p>Turning bo
 <h2>How a song gets its sound</h2><p>The book decides. We ask when and where it is set, who is telling it, and what the air feels like. A Greek tragedy gets a chorus of men and a bouzouki. A Victorian mystery gets a parlour piano and a raised eyebrow. A farm in Maine gets a fiddle. Then we choose the voice that would be telling the story, and we let it speak.</p>
 <h2>How we make them</h2><p>Musical Summaries is a small project from British Columbia, Canada. The songs are created with the help of AI music tools and shaped by people who love books. Every song is new, written for its book. We would rather tell you that than leave you wondering.</p>
 <h2>Who is behind it</h2><p>Musical Summaries is made by Aviel Carlos in Victoria, British Columbia, who also built <a href="https://aventi.app/">Aventi, a guide to things to do in Victoria</a>, and keeps <a href="https://linktr.ee/Avielcarlos" rel="me">links to more music and projects</a> in one place.</p>
-<h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p>'''+('' if not GA4 else '<h2>What we count</h2><p>We use Google Analytics to count visits, song previews and taps on the Spotify and YouTube links, so we know which songs people enjoy. We show no ads. Visitors in Europe are counted without cookies. The Spotify and YouTube players follow their own privacy rules.</p>')+'''</section>'''
+<h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p>'''+('' if not GA4 else '<h2>What we count</h2><p>We use Google Analytics to count visits, song previews and taps on the Spotify, YouTube and Apple Music links, so we know which songs people enjoy. We show no ads. Visitors in Europe are counted without cookies. The Spotify and YouTube players follow their own privacy rules.</p>')+'''</section>'''
 page('about','','About Us: How We Turn Books Into Songs','How each book gets its sound, how the songs are made, who makes them, and which one to hear first.',ab,[{'@type':'AboutPage','name':'About Musical Summaries','url':canon('about')},GROUP])
 # ---------- teachers ----------
 kt=depth('teach'); Dt='../'*kt
