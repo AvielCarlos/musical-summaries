@@ -14,3 +14,8 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 1. Copy a block in a songs file: `@slug|Title|Author|Year|shelves|key`, then S: (story), O: (origins), B: (behind the song).
 2. Add its Spotify details to `src/data/spotify.json`, its YouTube ID to `src/data/youtube.json`, its Apple Music ids to `src/data/apple.json` (keyed by Spotify track; from https://itunes.apple.com/lookup?id=1863788383&entity=song&limit=200), its cover to `src/covers/`, and its key to MATCH in `build.py`.
 3. Run `python3 src/build.py`.
+
+## When a "coming next" song is released
+1. `python3 src/find_youtube.py "Song title"` prints YouTube ids.
+2. `python3 src/add_release.py <page slug> <spotify track id> [youtube id]` fetches the rest and refuses songs that are not out or do not match.
+3. Build, run `python3 tests/test_genome.py`, commit and push as usual. The song keeps the standard wording until the next genome round.
