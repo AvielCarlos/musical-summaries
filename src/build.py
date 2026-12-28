@@ -41,7 +41,10 @@ def load():
             out.append(s)
     return out
 songs=load(); live=[s for s in songs if s['main']]; soon=[s for s in songs if not s['main']]
-rank=sorted(live,key=lambda s:-s['views']); newest=sorted(live,key=lambda s:max(v['date'] for v in s['vers']),reverse=True)
+# Play counts: DistroKid's last 365 days, saved by set_plays.py. Songs under PLAYS_MIN show no counter.
+PLAYS=json.load(open(HERE+'/data/plays.json')); PLAYS_MIN=100
+for s in songs: s['plays']={k:sum(PLAYS['songs'].get(v['track'],{}).get(k,0) for v in s['vers']) for k in ('spotify','apple','youtube','tiktok')}; s['total']=sum(s['plays'].values())
+vrank=sorted(live,key=lambda s:-s['views']); rank=sorted(vrank,key=lambda s:-s['total']); newest=sorted(live,key=lambda s:max(v['date'] for v in s['vers']),reverse=True)
 SD=lambda d:datetime.date.fromisoformat(d).strftime('%-d %B %Y')
 mmss=lambda n:f'{n//60}:{n%60:02d}'
 words=lambda n:f'{n//60} min {n%60:02d} s'
@@ -71,7 +74,7 @@ SOONC=['#1f4e79','#7a2f8f','#0f6b63','#355e2b','#6d1220','#2c5f7c','#8a4b12','#7
 def images():
     os.makedirs(OUT+'/img',exist_ok=True); os.makedirs(OUT+'/og',exist_ok=True)
     F=lambda n:ImageFont.truetype(HERE+'/fonts/Caprasimo.ttf',n)
-    for s in rank:
+    for s in vrank:
         im=Image.open(f"{HERE}/covers/{s['main']['album']}.jpg").convert('RGB'); s['color']=vivid(im)
         for w in (320,640):
             p=f"{OUT}/img/{s['slug']}-{w}.webp"
@@ -199,11 +202,13 @@ for s in songs:
     else:
         listen=f'<p>The full song is on its way to Spotify and YouTube. Until then, here is a first glimpse.</p><p class="cta"><a class="btn" href="https://www.youtube.com/shorts/{s["short"]}" target="_blank" rel="noopener">Watch the Short on YouTube</a><a class="btn line" href="{ARTIST}" target="_blank" rel="noopener">Follow on Spotify</a></p>'
         art=f'<div class="blank" aria-hidden="true"><span>{T}</span></div>'; vid=s['short']
+    pl=sorted(((n,s['plays'][x]) for x,n in (('tiktok','TikTok'),('spotify','Spotify'),('youtube','YouTube'),('apple','Apple Music')) if s['plays'][x]),key=lambda x:-x[1])
+    plays=f'<div class="plays"><p><strong>{s["total"]:,}</strong> plays and views in the past year</p><ul>'+''.join(f'<li>{n} <b>{c:,}</b></li>' for n,c in pl)+f'</ul><small>Estimates from our distributor, updated {SD(PLAYS["updated"])}</small></div>' if s['total']>=PLAYS_MIN else ''
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
     g=genome.express(s,GENOME,first,clip)
     blocks=[f"<h2>{T}: a short summary</h2><p>{E(s['S'])}</p>",f"<h2>What {T} means</h2><p>{E(s['M'])}</p>"]
     facts=[('Book',T),('Author',by),('First published',E(ys))]+([('Song length',' and '.join(words(v['sec']) for v in vs)),('Song released',' and '.join(SD(v['date']) for v in vs))] if m else [('Song','Coming next')])+[('Shelves',', '.join(f'<a href="{url("shelf",x,k)}">{E(SN[x][1])}</a>' for x in s['shelves']))]
-    body=f'''<article data-song="{s['slug']}" data-angle="{genome.angle(s,GENOME)}" style="--c:{s['color']}"><section class="songhero"><div class="wrap"><div class="art">{art}</div><div class="txt"><h1>{T}</h1><p class="sub">{E(g['sub'])}</p>{listen}</div></div></section>
+    body=f'''<article data-song="{s['slug']}" data-angle="{genome.angle(s,GENOME)}" style="--c:{s['color']}"><section class="songhero"><div class="wrap"><div class="art">{art}</div><div class="txt"><h1>{T}</h1><p class="sub">{E(g['sub'])}</p>{plays}{listen}</div></div></section>
 <div class="wrap cols"><section class="story">{''.join(blocks if not g['meaning_first'] else blocks[::-1])}<h2>Where the book came from</h2><p>{E(s['O'])}</p></section><aside><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in facts)}</dl></aside></div>
 <section class="behind"><div class="wrap"><h2>The story behind the song</h2><p>{E(s['B'])}</p></div></section>{video}
 <section class="wrap"><h2>If you liked {T}</h2><ul class="grid four">{''.join(tile(o,k) for o in related(s))}</ul></section></article>'''

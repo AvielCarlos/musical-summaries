@@ -15,6 +15,9 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 2. Add its Spotify details to `src/data/spotify.json`, its YouTube ID to `src/data/youtube.json`, its Apple Music ids to `src/data/apple.json` (keyed by Spotify track; from https://itunes.apple.com/lookup?id=1863788383&entity=song&limit=200), its cover to `src/covers/`, and its key to MATCH in `build.py`.
 3. Run `python3 src/build.py`.
 
+## Play counts
+Copy each song's last 365 days from distrokid.com/stats (Spotify, Apple Music, YouTube, TikTok) into a text file and run `python3 src/set_plays.py rows.txt YYYY-MM-DD`, then build. Songs under 100 show no counter (`PLAYS_MIN` in `build.py`). The same totals set the "Most played" order.
+
 ## When a "coming next" song is released
 1. `python3 src/find_youtube.py "Song title"` prints YouTube ids.
 2. `python3 src/add_release.py <page slug> <spotify track id> [youtube id]` fetches the rest and refuses songs that are not out or do not match.
