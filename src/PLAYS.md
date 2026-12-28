@@ -23,8 +23,11 @@ Object.values(window.__res).filter(o=>o.combined>0).map(o=>[o.n,o.combined,o.str
    `python3 src/set_plays.py /tmp/rows.txt YYYY-MM-DD` (today in Vancouver). It refuses rows that do not add up, missing songs, or a total that fell by more than 20%. If it refuses, publish nothing and report why. Never use `--allow-drop` without Avi.
 6. `python3 src/build.py`, `cp -r dist/. .`, `python3 tests/test_genome.py` (must say OK).
 7. `git status`: only `src/data/plays.json`, `data.js`, `sitemap.xml`, `index.html` and pages under `songs/`, `shelves/`, `about/` may change. Anything else: stop and report.
-8. Commit "Refresh play counts" and push to `main`. Wait up to 4 minutes and check that https://musicalsummaries.com/songs/great-gatsby/ shows the new date.
+8. Commit "Refresh play counts" and push to `main`. Wait up to 4 minutes and check that https://musicalsummaries.com shows the new total in its badge.
 9. Close the browser tab you opened.
+
+What the site shows (Avi, 27 Dec 2026): a badge on the home page with the total for all songs, and the counts of the three most played songs only. In the closing message, name the top three and say if one is new there. No other song gets a counter, whatever its number.
+The badge includes the smaller services below, so it is a little higher than the total that `set_plays.py` prints. Quote the badge number.
 
 ## Smaller streaming services
 Amazon Music, Deezer, Tidal, Pandora, Qobuz, NetEase, Anghami and Boomplay are in `src/data/plays_other.json` (keyed by Spotify track). They come from the earnings report at distrokid.com/bank/details (artist Musical Summaries, all dates), which runs a month or two late, so the weekly refresh leaves them alone. Update them when Avi asks.

@@ -41,12 +41,12 @@ def load():
             out.append(s)
     return out
 songs=load(); live=[s for s in songs if s['main']]; soon=[s for s in songs if not s['main']]
-# Play counts: DistroKid's last 365 days, saved by set_plays.py. Songs under PLAYS_MIN show no counter.
-PLAYS=json.load(open(HERE+'/data/plays.json')); PLAYS_MIN=100
+# Play counts: DistroKid's last 365 days, saved by set_plays.py. Only the PLAYS_TOP most played songs show their own count; the home page shows the total for all.
+PLAYS=json.load(open(HERE+'/data/plays.json')); PLAYS_TOP=3
 OTHER=json.load(open(HERE+'/data/plays_other.json'))  # streaming services that only appear in the earnings report, a month or two late
 SERVICES=dict(tiktok='TikTok',spotify='Spotify',youtube='YouTube',apple='Apple Music',amazon='Amazon Music',deezer='Deezer',tidal='Tidal',pandora='Pandora',qobuz='Qobuz',netease='NetEase',anghami='Anghami',boomplay='Boomplay')
 for s in songs: s['plays']={k:sum(d['songs'].get(v['track'],{}).get(k,0) for v in s['vers'] for d in (PLAYS,OTHER)) for k in SERVICES}; s['total']=sum(s['plays'].values())
-vrank=sorted(live,key=lambda s:-s['views']); rank=sorted(vrank,key=lambda s:-s['total']); newest=sorted(live,key=lambda s:max(v['date'] for v in s['vers']),reverse=True)
+vrank=sorted(live,key=lambda s:-s['views']); rank=sorted(vrank,key=lambda s:-s['total']); TOP=rank[:PLAYS_TOP]; ALLPLAYS=sum(s['total'] for s in live); newest=sorted(live,key=lambda s:max(v['date'] for v in s['vers']),reverse=True)
 SD=lambda d:datetime.date.fromisoformat(d).strftime('%-d %B %Y')
 mmss=lambda n:f'{n//60}:{n%60:02d}'
 words=lambda n:f'{n//60} min {n%60:02d} s'
@@ -153,7 +153,8 @@ GROUP={'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','ur
 def tile(s,k): 
     D='../'*k; return f'''<li class="tile"><a href="{url('song',s['slug'],k)}">{cover(s,D,alt='')}<strong>{E(s['title'])}</strong><span>{E(s['author'])}</span></a>{play(s)}</li>'''
 def row(s,k,n=None):
-    D='../'*k; return f'''<li>{f'<b class="n">{n}</b>' if n else ''}<a href="{url('song',s['slug'],k)}">{cover(s,D,sizes='72px',alt='')}<span><strong>{E(s['title'])}</strong><small>{E(s['author'])}</small></span></a><time>{mmss(s['main']['sec'])}</time>{play(s)}</li>'''
+    c=f'<small class="count3">{s["total"]:,} plays and views</small>' if n and s in TOP else ''
+    D='../'*k; return f'''<li>{f'<b class="n">{n}</b>' if n else ''}<a href="{url('song',s['slug'],k)}">{cover(s,D,sizes='72px',alt='')}<span><strong>{E(s['title'])}</strong><small>{E(s['author'])}</small>{c}</span></a><time>{mmss(s['main']['sec'])}</time>{play(s)}</li>'''
 def first(t):
     p=re.findall(r'.+?[.?!](?= |$)',t); return p[0] if len(p[0])>45 or len(p)<2 else p[0]+p[1]
 def clip(t,n):
@@ -166,9 +167,9 @@ def spine(s,i):
     return f'''<li style="--c:{s['color']};--w:{max(w,30)}px;--h:{h}%"{' class="on"' if i==0 else ''}><a class="spine" href="{url('song',s['slug'],0)}"><span{' class="sm"' if len(s['title'])>27 else ''}>{E(s['title'])}</span></a><div class="out"><a href="{url('song',s['slug'],0)}" tabindex="-1" aria-hidden="true">{cover(s,'',size=640,lazy=i>0,sizes='340px',alt='')}</a>{play(s,' Preview','pill')}</div></li>'''
 fe=next(s for s in songs if s['slug']=='rebecca'); xmas=[s for s in rank if 'christmas' in s['shelves']]
 hi=rank[0]
-home=f'''<section class="hero"><div class="wrap"><h1>Songs that tell the story of great books</h1><div class="lead"><p>Musical Summaries turns great books into original songs. Here are {len(live)}, each one a whole story in a few minutes. Pull one off the shelf.</p><button class="seek" type="button">Search by book, author or character</button></div></div>
+home=f'''<section class="hero"><div class="wrap"><div class="title"><h1>Songs that tell the story of great books</h1><p class="badge"><svg viewBox="0 0 48 60" width="44" height="55" aria-hidden="true"><path d="M13 32 6 57l10-5 6 8 5-24zM35 32l7 25-10-5-6 8-5-24z" fill="#e4572e"/><circle cx="24" cy="21" r="20" fill="#ffc629"/><circle cx="24" cy="21" r="14.5" fill="none" stroke="#24103b" stroke-width="2"/><path d="M21 28.5a3.4 2.7 0 1 1-2-2.4V14l11-2.4v13.6a3.4 2.7 0 1 1-2-2.4v-7.2l-7 1.5z" fill="#24103b"/></svg><span><strong>{ALLPLAYS:,}</strong> <span>plays and views in the past year</span></span></p></div><div class="lead"><p>Musical Summaries turns great books into original songs. Here are {len(live)}, each one a whole story in a few minutes. Pull one off the shelf.</p><button class="seek" type="button">Search by book, author or character</button></div></div>
 <div class="shelf" tabindex="0" role="group" aria-label="Bookshelf of songs, most played first"><ul>{''.join(spine(s,i) for i,s in enumerate(order))}</ul></div><div class="board"><p class="wrap">The thicker the spine, the longer the song. The first books on the shelf are the most played.</p></div></section>
-<section class="wrap most"><h2>Most played</h2><div class="split"><a class="lead1" href="{url('song',hi['slug'],0)}">{cover(hi,'',640,sizes='(max-width:800px) 92vw, 560px',alt='')}<strong>{E(hi['title'])}</strong><span>{E(first(hi['B']))}</span></a><ol class="list">{''.join(row(s,0,i+1) for i,s in enumerate(rank[:9]))}</ol></div></section>
+<section class="wrap most"><h2>Most played</h2><div class="split"><a class="lead1" href="{url('song',hi['slug'],0)}">{cover(hi,'',640,sizes='(max-width:800px) 92vw, 560px',alt='')}<strong>{E(hi['title'])}</strong><span class="count3">{hi['total']:,} plays and views</span><span>{E(first(hi['B']))}</span></a><ol class="list">{''.join(row(s,0,i+1) for i,s in enumerate(rank[:9]))}</ol></div></section>
 <section class="feature" style="--c:{fe['color']}"><div class="wrap"><div>{cover(fe,'',640,sizes='(max-width:800px) 92vw, 460px')}</div><div><h2>The story behind the song</h2><blockquote>The narrator never says her name in the book, and the song keeps her secret too.</blockquote><p>Every song here has a page about the book, where it came from, and how we decided what it should sound like. {E(fe['title'])} was slow gothic folk from the first line.</p><p><a class="btn" href="{url('song','rebecca',0)}">Read about {E(fe['title'])}</a></p></div></div></section>
 <section class="xmas"><div class="wrap"><h2>The Christmas shelf</h2><p>{len(xmas)} songs for the longest nights of the year. <a href="{url('shelf','christmas',0)}">See them all</a></p></div><ul class="rail" tabindex="0" aria-label="Christmas songs">{''.join(tile(s,0) for s in xmas)}</ul></section>
 <section class="wrap"><h2>Browse the shelves</h2><ul class="rows">{''.join(f'<li><a href="{url("shelf",x[0],0)}"><strong>{E(x[1])}</strong><span>{sum(x[0] in s["shelves"] for s in songs)} songs</span></a></li>' for x in SHELVES)}</ul></section>
@@ -205,7 +206,7 @@ for s in songs:
         listen=f'<p>The full song is on its way to Spotify and YouTube. Until then, here is a first glimpse.</p><p class="cta"><a class="btn" href="https://www.youtube.com/shorts/{s["short"]}" target="_blank" rel="noopener">Watch the Short on YouTube</a><a class="btn line" href="{ARTIST}" target="_blank" rel="noopener">Follow on Spotify</a></p>'
         art=f'<div class="blank" aria-hidden="true"><span>{T}</span></div>'; vid=s['short']
     pl=sorted(((n,s['plays'][x]) for x,n in SERVICES.items() if s['plays'][x]),key=lambda x:-x[1])
-    plays=f'<div class="plays"><p><strong>{s["total"]:,}</strong> plays and views in the past year</p><ul>'+''.join(f'<li>{n} <b>{c:,}</b></li>' for n,c in pl)+f'</ul><small>Estimates from our distributor, updated {SD(PLAYS["updated"])}</small></div>' if s['total']>=PLAYS_MIN else ''
+    plays=f'<div class="plays"><p><strong>{s["total"]:,}</strong> plays and views in the past year</p><ul>'+''.join(f'<li>{n} <b>{c:,}</b></li>' for n,c in pl)+f'</ul><small>Estimates from our distributor, updated {SD(PLAYS["updated"])}</small></div>' if s in TOP else ''
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
     g=genome.express(s,GENOME,first,clip)
     blocks=[f"<h2>{T}: a short summary</h2><p>{E(s['S'])}</p>",f"<h2>What {T} means</h2><p>{E(s['M'])}</p>"]
