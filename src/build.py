@@ -199,6 +199,7 @@ for x in SHELVES:
     b=f'''<section class="wrap head"><h1>{E(x[2])}</h1><p>{E(x[3].replace("'",'’'))}</p></section><section class="wrap"><ul class="stories">{''.join(f"""<li><a href="{url('song',s['slug'],k)}">{cover(s,D,alt='')}</a><div><h2><a href="{url('song',s['slug'],k)}">{E(s['title'])}</a></h2><p class="by">{E(s['author'])}, {mmss(s['main']['sec'])}</p><p>{E(first(s['S']))}</p>{play(s,' Preview','pill')}</div></li>""" for s in ms)}</ul>{'<h2>Coming next to this shelf</h2><ul class="plain">'+''.join(f'<li><a href="{url("song",s["slug"],k)}">{E(s["title"])}</a> by {E(s["author"])}</li>' for s in ns)+'</ul>' if ns else ''}<h2>Other shelves</h2><ul class="plain inline">{''.join(f'<li><a href="{url("shelf",y[0],k)}">{E(y[1])}</a></li>' for y in SHELVES if y!=x)}</ul></section>'''
     page('shelf',x[0],' '.join(w if w in ('and','on') else w[0].upper()+w[1:] for w in x[2].split())+' | Musical Summaries',clip(x[3],155),b,[{'@type':'CollectionPage','name':x[2],'url':canon('shelf',x[0]),'description':x[3]},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'url':canon('song',s['slug']),'name':s['title']} for i,s in enumerate(ms)]},crumbs(('Home',SITE+'/'),(x[1],canon('shelf',x[0])))])
 # ---------- songs ----------
+SHORTS=json.load(open(f'{HERE}/data/shorts.json'))   # song page -> its best YouTube Short; how to choose: README
 def related(s):
     return sorted([o for o in live if o is not s],key=lambda o:(-(len(set(o['shelves'])&set(s['shelves']))*2+(o['author']==s['author'])*5+(o['shelves'][0]==s['shelves'][0])),abs(rank.index(o)-(rank.index(s) if s in rank else 0))))[:4]
 for s in songs:
@@ -219,6 +220,8 @@ for s in songs:
     pl=sorted(((n,s['plays'][x]) for x,n in SERVICES.items() if s['plays'][x]),key=lambda x:-x[1])
     plays=f'<div class="plays"><p><strong>{s["total"]:,}</strong> plays and views in the past year</p><ul>'+''.join(f'<li>{n} <b>{c:,}</b></li>' for n,c in pl)+f'</ul><small>Estimates from our distributor, updated {SD(PLAYS["updated"])}</small></div>' if s in TOP else ''
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
+    sh=SHORTS.get(s['slug']) if m and not PREVIEW else None
+    if sh: video=video.replace('<section class="wrap vid">','<section class="wrap vid duo"><div>').replace('</section>',f'</div><div><h2>Watch the Short</h2><a class="yt tall short" href="https://www.youtube.com/shorts/{sh}" data-short="{sh}" data-title="{T}, a Short by Musical Summaries" target="_blank" rel="noopener" aria-label="Play the {T} Short"><img src="{D}img/short-{s["slug"]}.webp" width="540" height="960" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></a></div></section>')
     g=genome.express(s,GENOME,first,clip)
     blocks=[f"<h2>{T}: a short summary</h2><p>{E(s['S'])}</p>",f"<h2>What {T} means</h2><p>{E(s['M'])}</p>"]
     facts=[('Book',T),('Author',by),('First published',E(ys))]+([('Song length',' and '.join(words(v['sec']) for v in vs)),('Song released',' and '.join(SD(v['date']) for v in vs))] if m else [('Song','Coming next')])+[('Shelves',', '.join(f'<a href="{url("shelf",x,k)}">{E(SN[x][1])}</a>' for x in s['shelves']))]
@@ -265,6 +268,7 @@ pb=f"""<section class="wrap head"><h1>Press kit</h1><p>Facts, words, pictures an
 <section class="wrap prose"><h2>Get in touch</h2><p>For interviews, playlists, classrooms and book clubs, email <a href="mailto:musicalsummaries@gmail.com">musicalsummaries@gmail.com</a>, or message us on <a href="https://www.instagram.com/musicalsummaries/" target="_blank" rel="noopener">Instagram</a> or <a href="https://www.facebook.com/musicalsummaries/" target="_blank" rel="noopener">Facebook</a>.</p><p class="fine">We are independent and are not affiliated with or endorsed by the authors, estates or publishers.</p></section>"""
 page('press','','Press Kit: Musical Summaries Facts, Logo and Links','Press kit for Musical Summaries: a short and long bio, play counts, logo and cover downloads, and links to every platform where you can hear the songs.',pb,[{'@type':'AboutPage','name':'Press kit','url':canon('press'),'about':{'@id':SITE+'/#artist'}},GROUP,crumbs(('Home',SITE+'/'),('Press kit',canon('press')))],cls='press')
 os.makedirs(OUT+'/press',exist_ok=True)
+for x in SHORTS: shutil.copy(f'{HERE}/shorts/{x}.webp',f'{OUT}/img/short-{x}.webp')
 for f in PK: shutil.copy(f'{HERE}/press/{f}',OUT+'/press/')
 # ---------- assets ----------
 os.makedirs(OUT+'/fonts',exist_ok=True)

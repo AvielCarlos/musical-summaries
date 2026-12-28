@@ -16,10 +16,15 @@ document.addEventListener('click',e=>{const x=e.target.closest('a,button');if(!x
   if(x.dataset.track&&!e.metaKey&&!e.ctrlKey){send('song_preview',d);return}
   if(x.protocol==='mailto:'){send('email_tap',d);return}
   if(x.hasAttribute('download')||/\.zip$/.test(x.pathname)){send('press_download',{...d,file:x.pathname.split('/').pop()});return}
+  if(x.dataset.short){send('short_play',d);return}
   if(x.host!==location.host){send((SITES.find(v=>v[0].test(x.hostname))?.[1]||'other_site')+'_tap',d);return}
   if(x.matches('.spine')&&!x.parentElement.classList.contains('on')){send('book_pulled',d);return}
   const to=(x.pathname.match(/\/(songs|shelves|press|about)\/([^/]*)/)||[]);
   send(place==='search'?'search_pick':to[1]==='songs'&&to[2]?'song_open':to[1]==='shelves'?'shelf_open':to[1]==='press'?'press_open':'menu_tap',to[1]==='songs'&&to[2]?{...d,song:to[2]}:d)},true);
+/* a Short loads only when tapped; without scripts the link opens YouTube */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-short]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+  const w=document.createElement('div'),i=document.createElement('iframe');w.className='yt tall short';i.title=a.dataset.title;i.allow='autoplay; encrypted-media; gyroscope; picture-in-picture';i.allowFullscreen=true;
+  i.src='https://www.youtube-nocookie.com/embed/'+a.dataset.short+'?autoplay=1&playsinline=1&rel=0';w.append(i);a.replaceWith(w);i.focus()});
 /* search dialog */
 const dlg=$('dialog.search'), q=$('#q'), hits=$('.hits');
 const show=()=>{const list=q.value.trim()?find(q.value):index.slice(0,6);hits.replaceChildren(...list.slice(0,12).map(s=>{
