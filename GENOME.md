@@ -22,3 +22,11 @@ A winner becomes the new default, and two new angles are drafted for the next ro
 
 ## Looks
 Not tested yet. It starts at roughly 1,000 visits a month, using the Analytics events `song_preview`, `spotify_tap`, `youtube_tap` and `apple_tap`. Put the Measurement ID in `src/site.json`.
+
+## Search matching and new pages
+Approved 27 Dec 2026. The Monday check compares each page with the searches it is really shown for.
+
+- Gaps on tested song pages go on a waiting list until the round ends. Other pages can be fixed sooner.
+- At most 2 new page drafts a week, only with shown demand, no existing page for that search, and something real to say.
+- After 28 days, new pages without views are merged or improved before more are added.
+- Avi approves every page. Only the Monday check drafts changes to this site; other checks report on it.
