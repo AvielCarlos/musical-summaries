@@ -142,6 +142,8 @@ def crumbs(*xs): return {'@type':'BreadcrumbList','itemListElement':[{'@type':'L
 APPLE=json.load(open(HERE+'/data/apple.json'))
 AM='https://geo.music.apple.com/artist/musical-summaries/1863788383'
 def apple(v): x=APPLE.get(v['track']); return f"https://geo.music.apple.com/album/{x['album']}?i={x['song']}" if x else ''
+# iTunes Store: same ids; app=itunes opens the store where the song can be bought instead of streamed.
+def itunes(v): x=APPLE.get(v['track']); return f"https://geo.itunes.apple.com/album/{x['album']}?i={x['song']}&amp;ls=1&amp;app=itunes" if x else ''
 GROUP={'@type':'MusicGroup','@id':SITE+'/#artist','name':'Musical Summaries','url':SITE+'/','image':SITE+'/og/home.jpg','description':'Original songs that tell the stories of great books.','sameAs':[ARTIST,YT,'https://music.apple.com/us/artist/musical-summaries/1863788383','https://www.instagram.com/musicalsummaries/','https://www.facebook.com/musicalsummaries/']}
 def tile(s,k): 
     D='../'*k; return f'''<li class="tile"><a href="{url('song',s['slug'],k)}">{cover(s,D,alt='')}<strong>{E(s['title'])}</strong><span>{E(s['author'])}</span></a>{play(s)}</li>'''
@@ -187,7 +189,7 @@ for s in songs:
     def players(v,i):
         lab='' if len(vs)==1 else f'<h3>{["Version one","Version two"][i]}, {SD(v["date"])}</h3>'
         sp='' if PREVIEW else f'<iframe title="Spotify preview of {T}" src="https://open.spotify.com/embed/track/{v["track"]}" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'
-        links=f'<p class="cta"><a class="btn" href="{SP}{v["track"]}" target="_blank" rel="noopener">Listen on Spotify</a>'+(f'<a class="btn line" href="{WY}{v["yt"]}" target="_blank" rel="noopener">Listen on YouTube</a>' if v['yt'] else f'<a class="btn line" href="{YT}" target="_blank" rel="noopener">Our YouTube channel</a>')+(f'<a class="btn line" href="{apple(v)}" target="_blank" rel="noopener">Listen on Apple Music</a>' if apple(v) else '')+'</p>'
+        links=f'<p class="cta"><a class="btn" href="{SP}{v["track"]}" target="_blank" rel="noopener">Listen on Spotify</a>'+(f'<a class="btn line" href="{WY}{v["yt"]}" target="_blank" rel="noopener">Listen on YouTube</a>' if v['yt'] else f'<a class="btn line" href="{YT}" target="_blank" rel="noopener">Our YouTube channel</a>')+(f'<a class="btn line" href="{apple(v)}" target="_blank" rel="noopener">Listen on Apple Music</a><a class="btn line" href="{itunes(v)}" target="_blank" rel="noopener">Buy on iTunes</a>' if apple(v) else '')+'</p>'
         return lab+sp+links
     if m:
         vv=sorted(vs,key=lambda v:v['date']); vs=vv
