@@ -17,3 +17,6 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 
 ## Logo
 `src/logo/mark.py` holds the drawing; `src/logo/make_logo.py` makes every version in `src/logo/out/`. The site uses `src/icon.svg`, `favicon.ico`, `apple-touch-icon.png`, the `LOGO` line in `build.py` (header), `src/logo/card-*.png` (share cards) and the copies in `src/press/`.
+
+## Counting taps
+`src/site.json` holds the Google Analytics and Microsoft Clarity IDs. `send()` in `app.js` sends each tap to both under one name: `song_preview`, `song_open`, `book_pulled`, `shelf_open`, `filter_tap`, `search_open`, `search_pick`, `search_close`, `menu_tap`, `press_open`, `press_download`, `email_tap`, `player_close`, and one per site: `spotify_tap`, `youtube_tap`, `apple_tap`, `itunes_tap`, `tiktok_tap`, `instagram_tap`, `facebook_tap`, `linktree_tap`, `deezer_tap`, `tidal_tap`, `musicbrainz_tap`, `aventi_tap`, `other_site_tap`. `place` says where on the page. Search words are never sent.

@@ -5,12 +5,21 @@ const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2019']/
 const index=songs.map(s=>({...s,h:plain(s.t+' '+s.a),d:plain(s.k)}));
 const find=q=>{const w=plain(q).split(/\s+/).filter(Boolean);if(!w.length)return[];
   return index.map(s=>({s,r:w.every(x=>s.h.includes(x))?2:w.every(x=>s.h.includes(x)||new RegExp('\\b'+x.replace(/\W/g,'')).test(s.d))?1:0})).filter(x=>x.r).sort((a,b)=>b.r-a.r).map(x=>x.s)};
-/* counts previews and taps to Spotify, YouTube, Apple Music and iTunes; does nothing until Analytics is switched on */
-document.addEventListener('click',e=>{if(!window.gtag)return;const a=e.target.closest('a');if(!a)return;
-  const art=$('article[data-song]'),p=a.dataset.track&&!e.metaKey&&!e.ctrlKey,h=a.hostname||'';
-  const name=p?'song_preview':/spotify\.com$/.test(h)?'spotify_tap':/youtube\.com$|youtu\.be$/.test(h)?'youtube_tap':/itunes\.apple\.com$/.test(h)?'itunes_tap':/music\.apple\.com$/.test(h)?'apple_tap':'';if(!name)return;
-  const dk=a.closest('.dock')&&$('.dock p')?.textContent;
-  gtag('event',name,{song:a.dataset.slug||dk||art?.dataset.song||'none',angle:art?.dataset.angle||'none'})},true);
+/* counts every tap by name; does nothing until Analytics is switched on. Names are listed in src/README.md */
+const send=(name,d={})=>{const art=$('article[data-song]');
+  window.gtag?.('event',name,{song:art?.dataset.song||'none',angle:art?.dataset.angle||'none',place:'page',...d});window.clarity?.('event',name)};
+const SITES=[[/(^|\.)spotify\.com$/,'spotify'],[/(^|\.)youtube\.com$|^youtu\.be$/,'youtube'],[/^(geo\.)?itunes\.apple\.com$/,'itunes'],[/music\.apple\.com$/,'apple'],[/(^|\.)tiktok\.com$/,'tiktok'],[/(^|\.)instagram\.com$/,'instagram'],[/(^|\.)facebook\.com$/,'facebook'],[/^linktr\.ee$/,'linktree'],[/(^|\.)deezer\.com$/,'deezer'],[/(^|\.)tidal\.com$/,'tidal'],[/(^|\.)musicbrainz\.org$/,'musicbrainz'],[/(^|\.)aventi\.app$/,'aventi']];
+document.addEventListener('click',e=>{const x=e.target.closest('a,button');if(!x)return;
+  const place=x.closest('.dock')?'player':x.closest('dialog')?'search':x.closest('header')?'top':x.closest('footer')?'footer':x.closest('.shelf')?'bookshelf':'page';
+  const art=$('article[data-song]'),dk=place==='player'&&$('.dock p')?.textContent,song=x.dataset.slug||dk||art?.dataset.song||'none',d={place,song};
+  if(x.tagName==='BUTTON'){const n=x.matches('.find,.seek')?'search_open':x.closest('.chips')?'filter_tap':x.closest('.dock')?'player_close':x.closest('dialog')?'search_close':'button_tap';send(n,d);return}
+  if(x.dataset.track&&!e.metaKey&&!e.ctrlKey){send('song_preview',d);return}
+  if(x.protocol==='mailto:'){send('email_tap',d);return}
+  if(x.hasAttribute('download')||/\.zip$/.test(x.pathname)){send('press_download',{...d,file:x.pathname.split('/').pop()});return}
+  if(x.host!==location.host){send((SITES.find(v=>v[0].test(x.hostname))?.[1]||'other_site')+'_tap',d);return}
+  if(x.matches('.spine')&&!x.parentElement.classList.contains('on')){send('book_pulled',d);return}
+  const to=(x.pathname.match(/\/(songs|shelves|press|about)\/([^/]*)/)||[]);
+  send(place==='search'?'search_pick':to[1]==='songs'&&to[2]?'song_open':to[1]==='shelves'?'shelf_open':to[1]==='press'?'press_open':'menu_tap',to[1]==='songs'&&to[2]?{...d,song:to[2]}:d)},true);
 /* search dialog */
 const dlg=$('dialog.search'), q=$('#q'), hits=$('.hits');
 const show=()=>{const list=q.value.trim()?find(q.value):index.slice(0,6);hits.replaceChildren(...list.slice(0,12).map(s=>{
