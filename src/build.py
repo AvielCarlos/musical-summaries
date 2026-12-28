@@ -114,6 +114,10 @@ def canon(kind,slug=''): b=path(kind,slug); return SITE+'/'+(b+'/' if b else '')
 def depth(kind): return 0 if PREVIEW else {'home':0,'songs':1,'song':2,'shelf':2,'about':1,'teach':1,'press':1}[kind]
 PROF=json.load(open(HERE+'/data/profiles.json'))
 def plinks(g,cls='',rel='noopener me'): return ''.join(f'<li><a href="{E(u)}" target="_blank" rel="{rel}"{cls}>{E(n)}</a></li>' for n,u in PROF[g])
+# a new address whenever these files change, so browsers never pair new pages with old styling
+import hashlib
+VER=hashlib.md5(b''.join(open(f'{HERE}/{f}','rb').read() for f in ('style.css','app.js'))).hexdigest()[:8]
+VERD=hashlib.md5(json.dumps([[s['slug'],s['title'],s.get('color'),bool(s['main'])] for s in songs]).encode()).hexdigest()[:8]
 LOGO='<svg class="logo" viewBox="-66 -2 368 308" width="42" height="35" aria-hidden="true"><g transform="translate(0 0) scale(1)"><g fill="currentColor"><path d="M0,22C44,-22 96,-6 138,50V142C96,86 44,70 0,114Z"/><path d="M0,126C44,82 96,98 138,154V174C96,118 44,102 0,146Z"/><path d="M300,22C256,-22 204,-6 162,50V142C204,86 256,70 300,114Z"/><path d="M300,126C256,82 204,98 162,154V174C204,118 256,102 300,146Z"/><path d="M0,140C11,129 22,122 33,117V253H0Z"/><path d="M300,140C289,129 278,122 267,117V253H300Z"/><ellipse cx="-16.299999999999997" cy="262" rx="51" ry="37" transform="rotate(-22 -16.299999999999997 262)"/><ellipse cx="250.7" cy="262" rx="51" ry="37" transform="rotate(-22 250.7 262)"/></g><path d="M138,50L150,60L162,50V236L150,221L138,236Z" fill="#f2411f"/></g></svg>'
 SVG_PLAY='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
 SP='https://open.spotify.com/track/'; WY='https://www.youtube.com/watch?v='
@@ -133,7 +137,7 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls=''):
 <html lang="en"><head><meta charset="utf-8"><title>{E(title)}</title>
 {hd}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{E(desc)}">
 <meta property="og:type" content="{'music.song' if kind=='song' else 'website'}"><meta property="og:site_name" content="Musical Summaries"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta name="theme-color" content="#ffc629">
-<link rel="icon" href="{D}icon.svg" type="image/svg+xml"><link rel="alternate icon" href="{D}favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="{D}apple-touch-icon.png"><link rel="preload" href="{D}fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{D}style.css">{j}</head>
+<link rel="icon" href="{D}icon.svg" type="image/svg+xml"><link rel="alternate icon" href="{D}favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="{D}apple-touch-icon.png"><link rel="preload" href="{D}fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{D}style.css?v={VER}">{j}</head>
 <body class="{cls}" data-base="{D}" data-embed="{'off' if PREVIEW else 'on'}"><a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="mark" rel="home" href="{url('home','',k)}">{LOGO}Musical Summaries</a><nav aria-label="Main">{nav}</nav><button class="find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button></header>
 <main id="main">{body}</main>
@@ -142,7 +146,7 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls=''):
 <p class="fine">Musical Summaries makes original songs inspired by books, using AI music tools. We are independent and are not affiliated with or endorsed by the authors, estates or publishers. We hope you read the books.</p></div></footer>
 <dialog class="search" aria-label="Search songs"><form method="dialog"><label for="q">Search by book, author or character</label><div class="row"><input id="q" type="search" autocomplete="off" placeholder="Try Scrooge, or Tolkien"><button value="close">Close</button></div></form><ul class="hits"></ul></dialog>
 <div class="dock" hidden><div class="dockbar"><p></p><span><a class="full">Read the story</a><a class="ytl" target="_blank" rel="noopener">YouTube</a><button type="button">Close</button></span></div><div class="frame"></div></div>
-<script src="{D}data.js" defer></script><script src="{D}app.js" defer></script>{GA}</body></html>'''
+<script src="{D}data.js?v={VERD}" defer></script><script src="{D}app.js?v={VER}" defer></script>{GA}</body></html>'''
     b=path(kind,slug); f=os.path.join(OUT,url(kind,slug,0)) if PREVIEW else os.path.join(OUT,b,'index.html')
     os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8').write(h)
 def crumbs(*xs): return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate(xs)]}
