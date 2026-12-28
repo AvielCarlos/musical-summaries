@@ -17,6 +17,7 @@ main>section>h2,article>section>h2,.xmas h2{margin-bottom:.6em}
 /* header */
 .top{display:flex;align-items:center;gap:8px 28px;padding:14px max(20px,(100% - 1320px)/2);background:var(--sun)}
 .mark{font-size:22px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.mark{display:flex;align-items:center;gap:10px}.logo{flex:none}@media(max-width:360px){.mark{font-size:19px}}
 .top nav{display:flex;gap:24px}.top nav a{text-decoration:none;font-weight:600;padding:10px 0}.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px}
 button{font:inherit;color:inherit;cursor:pointer}
 .find{display:flex;gap:8px;align-items:center;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:11px 18px;font-weight:600}

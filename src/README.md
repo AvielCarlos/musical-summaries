@@ -14,3 +14,6 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 1. Copy a block in a songs file: `@slug|Title|Author|Year|shelves|key`, then S: (story), O: (origins), B: (behind the song).
 2. Add its Spotify details to `src/data/spotify.json`, its YouTube ID to `src/data/youtube.json`, its cover to `src/covers/`, and its key to MATCH in `build.py`.
 3. Run `python3 src/build.py`.
+
+## Logo
+`src/logo/mark.py` holds the drawing; `src/logo/make_logo.py` makes every version in `src/logo/out/`. The site uses `src/icon.svg`, `favicon.ico`, `apple-touch-icon.png`, the `LOGO` line in `build.py` (header), `src/logo/card-*.png` (share cards) and the copies in `src/press/`.
