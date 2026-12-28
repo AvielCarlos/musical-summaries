@@ -26,5 +26,8 @@ Object.values(window.__res).filter(o=>o.combined>0).map(o=>[o.n,o.combined,o.str
 8. Commit "Refresh play counts" and push to `main`. Wait up to 4 minutes and check that https://musicalsummaries.com/songs/great-gatsby/ shows the new date.
 9. Close the browser tab you opened.
 
+## Smaller streaming services
+Amazon Music, Deezer, Tidal, Pandora, Qobuz, NetEase, Anghami and Boomplay are in `src/data/plays_other.json` (keyed by Spotify track). They come from the earnings report at distrokid.com/bank/details (artist Musical Summaries, all dates), which runs a month or two late, so the weekly refresh leaves them alone. Update them when Avi asks.
+
 ## Not on the site yet
 Facebook and Instagram numbers are in distrokid.com/bank/details ("quantity"), but it is not confirmed whether they are plays or videos made. Do not publish them until Avi confirms.

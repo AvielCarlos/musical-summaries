@@ -43,7 +43,9 @@ def load():
 songs=load(); live=[s for s in songs if s['main']]; soon=[s for s in songs if not s['main']]
 # Play counts: DistroKid's last 365 days, saved by set_plays.py. Songs under PLAYS_MIN show no counter.
 PLAYS=json.load(open(HERE+'/data/plays.json')); PLAYS_MIN=100
-for s in songs: s['plays']={k:sum(PLAYS['songs'].get(v['track'],{}).get(k,0) for v in s['vers']) for k in ('spotify','apple','youtube','tiktok')}; s['total']=sum(s['plays'].values())
+OTHER=json.load(open(HERE+'/data/plays_other.json'))  # streaming services that only appear in the earnings report, a month or two late
+SERVICES=dict(tiktok='TikTok',spotify='Spotify',youtube='YouTube',apple='Apple Music',amazon='Amazon Music',deezer='Deezer',tidal='Tidal',pandora='Pandora',qobuz='Qobuz',netease='NetEase',anghami='Anghami',boomplay='Boomplay')
+for s in songs: s['plays']={k:sum(d['songs'].get(v['track'],{}).get(k,0) for v in s['vers'] for d in (PLAYS,OTHER)) for k in SERVICES}; s['total']=sum(s['plays'].values())
 vrank=sorted(live,key=lambda s:-s['views']); rank=sorted(vrank,key=lambda s:-s['total']); newest=sorted(live,key=lambda s:max(v['date'] for v in s['vers']),reverse=True)
 SD=lambda d:datetime.date.fromisoformat(d).strftime('%-d %B %Y')
 mmss=lambda n:f'{n//60}:{n%60:02d}'
@@ -202,7 +204,7 @@ for s in songs:
     else:
         listen=f'<p>The full song is on its way to Spotify and YouTube. Until then, here is a first glimpse.</p><p class="cta"><a class="btn" href="https://www.youtube.com/shorts/{s["short"]}" target="_blank" rel="noopener">Watch the Short on YouTube</a><a class="btn line" href="{ARTIST}" target="_blank" rel="noopener">Follow on Spotify</a></p>'
         art=f'<div class="blank" aria-hidden="true"><span>{T}</span></div>'; vid=s['short']
-    pl=sorted(((n,s['plays'][x]) for x,n in (('tiktok','TikTok'),('spotify','Spotify'),('youtube','YouTube'),('apple','Apple Music')) if s['plays'][x]),key=lambda x:-x[1])
+    pl=sorted(((n,s['plays'][x]) for x,n in SERVICES.items() if s['plays'][x]),key=lambda x:-x[1])
     plays=f'<div class="plays"><p><strong>{s["total"]:,}</strong> plays and views in the past year</p><ul>'+''.join(f'<li>{n} <b>{c:,}</b></li>' for n,c in pl)+f'</ul><small>Estimates from our distributor, updated {SD(PLAYS["updated"])}</small></div>' if s['total']>=PLAYS_MIN else ''
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
     g=genome.express(s,GENOME,first,clip)
