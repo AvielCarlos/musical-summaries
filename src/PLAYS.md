@@ -21,8 +21,8 @@ Object.values(window.__res).filter(o=>o.combined>0).map(o=>[o.n,o.combined,o.str
 
 5. Copy every row exactly into a text file outside this folder. Then, from the repo:
    `python3 src/set_plays.py /tmp/rows.txt YYYY-MM-DD` (today in Vancouver). It refuses rows that do not add up, missing songs, or a total that fell by more than 20%. If it refuses, publish nothing and report why. Never use `--allow-drop` without Avi.
-6. `python3 src/build.py`, `cp -r dist/. .`, `python3 tests/test_genome.py` (must say OK).
-7. `git status`: only `src/data/plays.json`, `data.js`, `sitemap.xml`, `index.html` and pages under `songs/`, `shelves/`, `about/` may change. Anything else: stop and report.
+6. `python3 src/press_zip.py`, `python3 src/build.py`, `cp -r dist/. .`, `python3 tests/test_genome.py` (must say OK).
+7. `git status`: only `src/data/plays.json`, `data.js`, `sitemap.xml`, `index.html` and pages under `songs/`, `shelves/`, `about/`, `press/` and `src/press/` may change. Anything else: stop and report.
 8. Commit "Refresh play counts" and push to `main`. Wait up to 4 minutes and check that https://musicalsummaries.com shows the new total in its badge.
 9. Close the browser tab you opened.
 
@@ -32,5 +32,8 @@ The badge includes the smaller services below, so it is a little higher than the
 ## Smaller streaming services
 Amazon Music, Deezer, Tidal, Pandora, Qobuz, NetEase, Anghami and Boomplay are in `src/data/plays_other.json` (keyed by Spotify track). They come from the earnings report at distrokid.com/bank/details (artist Musical Summaries, all dates), which runs a month or two late, so the weekly refresh leaves them alone. Update them when Avi asks.
 
-## Not on the site yet
-Facebook and Instagram numbers are in distrokid.com/bank/details ("quantity"), but it is not confirmed whether they are plays or videos made. Do not publish them until Avi confirms.
+## Facebook and Instagram
+In `src/data/plays_other.json` as `facebook`: the "Instagram/Facebook" and "Facebook (Social Media Pack)" quantities added together. DistroKid support (Luca, chat of 27 Dec 2026) confirmed that a quantity of 1 is one play or view of a video, and that the two lines never count the same play twice. Same monthly timing as the smaller services. Snapchat is not included: its unit is not confirmed.
+
+## Press kit
+`/press/` takes its numbers from the same files, so a refresh updates it too. `press/` may change in a refresh. Rebuild the zip with `python3 src/press_zip.py` before `build.py`, because its fact sheet holds the numbers.
