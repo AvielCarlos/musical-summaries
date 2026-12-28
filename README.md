@@ -16,7 +16,7 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 3. Run `python3 src/build.py`.
 
 ## Play counts
-Copy each song's last 365 days from distrokid.com/stats (Spotify, Apple Music, YouTube, TikTok) into a text file and run `python3 src/set_plays.py rows.txt YYYY-MM-DD`, then build. Songs under 100 show no counter (`PLAYS_MIN` in `build.py`). The same totals set the "Most played" order.
+Copy each song's last 365 days from distrokid.com/stats (Spotify, Apple Music, YouTube, TikTok) into a text file and run `python3 src/set_plays.py rows.txt YYYY-MM-DD`, then build. Full steps: `src/PLAYS.md`. Songs under 100 show no counter (`PLAYS_MIN` in `build.py`). The same totals set the "Most played" order.
 
 ## When a "coming next" song is released
 1. `python3 src/find_youtube.py "Song title"` prints YouTube ids.
