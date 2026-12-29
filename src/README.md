@@ -24,3 +24,10 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 ## Shorts on song pages
 `src/data/shorts.json` maps a released song's page to its best Short, and `src/shorts/<slug>.webp` is the 540x960 still. Choose by YouTube views (70 or more), one per song. Leave out Shorts with an editing app's logo or someone else's characters or artwork. The rule is the same for every wording group.
 A value of `site` instead of a YouTube id plays our own cleaned copy, `src/shorts/<slug>.mp4`.
+
+## Search by meaning, and book requests (Avi, 29 Dec 2026)
+- `app.js` runs the search box. The first typed letters load `search/` (about 700 KB): `search.js` compares word meanings (48 numbers per word, taken from the MIT-licensed model minishlab/potion-base-8M), so "whale hunting captain" finds Moby-Dick. It all runs in the visitor's browser.
+- `src/search/books.json` holds 500 widely read books that are not songs: title, author, other names, what it is about, phrases people type. They were picked from about 950 candidates using Open Library reader and edition counts plus hand edits. It is not an official ranking. `song_phrases.json` does the same for our songs; add a line for each new song. A book leaves the list by itself when its song page exists.
+- Any other book comes from Open Library's free search. If that is down, visitors can still ask by typed name.
+- "Request +1" sends the title and author to Avi's Google Form "Musical Summaries: book requests" (Drive of carlosandromeda8). Answers land in the linked sheet `1LG2_4U37PqCqwYU05zQ5UEFs4LMSsTJOs9Ct_yLe88w`. One request per book per browser. Analytics gets `book_request` with the title; typed names and search words are never sent to it.
+- Test after a build: `python3 tests/test_search.py`.
