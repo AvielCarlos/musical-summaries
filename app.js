@@ -23,7 +23,9 @@ document.addEventListener('click',e=>{const x=e.target.closest('a,button');if(!x
   send(place==='search'?'search_pick':to[1]==='songs'&&to[2]?'song_open':to[1]==='shelves'?'shelf_open':to[1]==='press'?'press_open':'menu_tap',to[1]==='songs'&&to[2]?{...d,song:to[2]}:d)},true);
 /* a Short loads only when tapped; without scripts the link opens YouTube */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-short]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
-  const w=document.createElement('div'),i=document.createElement('iframe');w.className='yt tall short';i.title=a.dataset.title;i.allow='autoplay; encrypted-media; gyroscope; picture-in-picture';i.allowFullscreen=true;
+  const w=document.createElement('div');w.className='yt tall short';
+  if(a.dataset.short==='site'){const v=document.createElement('video');v.src=a.href;v.controls=v.autoplay=v.playsInline=true;v.poster=a.querySelector('img').src;v.setAttribute('aria-label',a.dataset.title);w.append(v);a.replaceWith(w);v.focus();return}
+  const i=document.createElement('iframe');i.title=a.dataset.title;i.allow='autoplay; encrypted-media; gyroscope; picture-in-picture';i.allowFullscreen=true;
   i.src='https://www.youtube-nocookie.com/embed/'+a.dataset.short+'?autoplay=1&playsinline=1&rel=0';w.append(i);a.replaceWith(w);i.focus()});
 /* search dialog */
 const dlg=$('dialog.search'), q=$('#q'), hits=$('.hits');

@@ -221,7 +221,8 @@ for s in songs:
     plays=f'<div class="plays"><p><strong>{s["total"]:,}</strong> plays and views in the past year</p><ul>'+''.join(f'<li>{n} <b>{c:,}</b></li>' for n,c in pl)+f'</ul><small>Estimates from our distributor, updated {SD(PLAYS["updated"])}</small></div>' if s in TOP else ''
     video='' if PREVIEW or not vid else f'<section class="wrap vid"><h2>{"Listen on YouTube" if m else "Watch the first glimpse"}</h2><div class="yt{"" if m else " tall"}"><iframe title="{T} by Musical Summaries on YouTube" src="https://www.youtube-nocookie.com/embed/{vid}" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>'
     sh=SHORTS.get(s['slug']) if m and not PREVIEW else None
-    if sh: video=video.replace('<section class="wrap vid">','<section class="wrap vid duo"><div>').replace('</section>',f'</div><div><h2>Watch the Short</h2><a class="yt tall short" href="https://www.youtube.com/shorts/{sh}" data-short="{sh}" data-title="{T}, a Short by Musical Summaries" target="_blank" rel="noopener" aria-label="Play the {T} Short"><img src="{D}img/short-{s["slug"]}.webp" width="540" height="960" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></a></div></section>')
+    vu=(f'{D}img/short-{s["slug"]}.mp4' if sh=='site' else f'https://www.youtube.com/shorts/{sh}')
+    if sh: video=video.replace('<section class="wrap vid">','<section class="wrap vid duo"><div>').replace('</section>',f'</div><div><h2>Watch the Short</h2><a class="yt tall short" href="{vu}" data-short="{sh}" data-title="{T}, a Short by Musical Summaries" target="_blank" rel="noopener" aria-label="Play the {T} Short"><img src="{D}img/short-{s["slug"]}.webp" width="540" height="960" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></a></div></section>')
     g=genome.express(s,GENOME,first,clip)
     blocks=[f"<h2>{T}: a short summary</h2><p>{E(s['S'])}</p>",f"<h2>What {T} means</h2><p>{E(s['M'])}</p>"]
     facts=[('Book',T),('Author',by),('First published',E(ys))]+([('Song length',' and '.join(words(v['sec']) for v in vs)),('Song released',' and '.join(SD(v['date']) for v in vs))] if m else [('Song','Coming next')])+[('Shelves',', '.join(f'<a href="{url("shelf",x,k)}">{E(SN[x][1])}</a>' for x in s['shelves']))]
@@ -268,7 +269,9 @@ pb=f"""<section class="wrap head"><h1>Press kit</h1><p>Facts, words, pictures an
 <section class="wrap prose"><h2>Get in touch</h2><p>For interviews, playlists, classrooms and book clubs, email <a href="mailto:musicalsummaries@gmail.com">musicalsummaries@gmail.com</a>, or message us on <a href="https://www.instagram.com/musicalsummaries/" target="_blank" rel="noopener">Instagram</a> or <a href="https://www.facebook.com/musicalsummaries/" target="_blank" rel="noopener">Facebook</a>.</p><p class="fine">We are independent and are not affiliated with or endorsed by the authors, estates or publishers.</p></section>"""
 page('press','','Press Kit: Musical Summaries Facts, Logo and Links','Press kit for Musical Summaries: a short and long bio, play counts, logo and cover downloads, and links to every platform where you can hear the songs.',pb,[{'@type':'AboutPage','name':'Press kit','url':canon('press'),'about':{'@id':SITE+'/#artist'}},GROUP,crumbs(('Home',SITE+'/'),('Press kit',canon('press')))],cls='press')
 os.makedirs(OUT+'/press',exist_ok=True)
-for x in SHORTS: shutil.copy(f'{HERE}/shorts/{x}.webp',f'{OUT}/img/short-{x}.webp')
+for x in SHORTS:
+    if SHORTS[x]=='site': shutil.copy(f'{HERE}/shorts/{x}.mp4',f'{OUT}/img/short-{x}.mp4')
+    shutil.copy(f'{HERE}/shorts/{x}.webp',f'{OUT}/img/short-{x}.webp')
 for f in PK: shutil.copy(f'{HERE}/press/{f}',OUT+'/press/')
 # ---------- assets ----------
 os.makedirs(OUT+'/fonts',exist_ok=True)

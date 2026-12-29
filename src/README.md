@@ -23,3 +23,4 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 
 ## Shorts on song pages
 `src/data/shorts.json` maps a released song's page to its best Short, and `src/shorts/<slug>.webp` is the 540x960 still. Choose by YouTube views (70 or more), one per song. Leave out Shorts with an editing app's logo or someone else's characters or artwork. The rule is the same for every wording group.
+A value of `site` instead of a YouTube id plays our own cleaned copy, `src/shorts/<slug>.mp4`.
