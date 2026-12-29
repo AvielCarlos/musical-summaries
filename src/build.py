@@ -296,8 +296,9 @@ if not PREVIEW:
     APPS={'ig':'instagram','tiktok':'tiktok','yt':'youtube','fb':'facebook'}; SHORT=json.load(open(HERE+'/data/short_links.json'))
     miss={s['slug'] for s in songs}-set(SHORT.values()); assert not miss,f'add a short address for {miss} in data/short_links.json'
     def hop(name,to,title,img,camp,app=''):
-        assert not os.path.exists(f'{OUT}/{name}'),name
-        os.makedirs(f'{OUT}/{name}'); full=SITE+to
+        f=f'{OUT}/{name}/index.html'  # may replace an earlier short address, never a real page
+        assert not os.path.exists(f'{OUT}/{name}') or (os.path.exists(f) and 'utm_campaign=' in open(f,encoding='utf8').read()),f'/{name} is already a page'
+        os.makedirs(f'{OUT}/{name}',exist_ok=True); full=SITE+to
         open(f'{OUT}/{name}/index.html','w',encoding='utf8').write(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{E(title)}</title><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{full}"><meta property="og:url" content="{full}"><meta property="og:title" content="{E(title)}"><meta property="og:image" content="{SITE}/og/{img}.jpg"><meta name="twitter:card" content="summary_large_image">
 <script>(function(){{var a={json.dumps(APPS)},k='{app}';if(!k){{var q=location.search.slice(1).split(/[&=]/)[0].toLowerCase();if(a[q])k=q}}location.replace('{to}?utm_source='+(k?a[k]:'shortlink')+'&utm_medium='+(k?'social':'typed')+'&utm_campaign={camp}')}})()</script><noscript><meta http-equiv="refresh" content="0;url={to}"></noscript></head><body><p><a href="{to}">{E(title)}</a></p></body></html>''')
     for n,sl in SHORT.items():
