@@ -292,6 +292,17 @@ if not PREVIEW:
     U=[('home',''),('songs',''),('about',''),('teach',''),('press','')]+[('shelf',x[0]) for x in SHELVES]+[('song',s['slug']) for s in songs]
     today=os.environ.get('BUILD_DATE',datetime.date.today().isoformat())
     open(OUT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'\n<url><loc>{canon(*u)}</loc><lastmod>{today}</lastmod></url>' for u in U)+'\n</urlset>\n')
+    # ---------- short addresses for captions: /gatsby, and /ig /tiktok /yt /fb for profiles (see README) ----------
+    APPS={'ig':'instagram','tiktok':'tiktok','yt':'youtube','fb':'facebook'}; SHORT=json.load(open(HERE+'/data/short_links.json'))
+    miss={s['slug'] for s in songs}-set(SHORT.values()); assert not miss,f'add a short address for {miss} in data/short_links.json'
+    def hop(name,to,title,img,camp,app=''):
+        assert not os.path.exists(f'{OUT}/{name}'),name
+        os.makedirs(f'{OUT}/{name}'); full=SITE+to
+        open(f'{OUT}/{name}/index.html','w',encoding='utf8').write(f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{E(title)}</title><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex,follow"><link rel="canonical" href="{full}"><meta property="og:url" content="{full}"><meta property="og:title" content="{E(title)}"><meta property="og:image" content="{SITE}/og/{img}.jpg"><meta name="twitter:card" content="summary_large_image">
+<script>(function(){{var a={json.dumps(APPS)},k='{app}';if(!k){{var q=location.search.slice(1).split(/[&=]/)[0].toLowerCase();if(a[q])k=q}}location.replace('{to}?utm_source='+(k?a[k]:'shortlink')+'&utm_medium='+(k?'social':'typed')+'&utm_campaign={camp}')}})()</script><noscript><meta http-equiv="refresh" content="0;url={to}"></noscript></head><body><p><a href="{to}">{E(title)}</a></p></body></html>''')
+    for n,sl in SHORT.items():
+        s=next(x for x in songs if x['slug']==sl); hop(n,f'/songs/{sl}/',s['title']+' by '+s['author']+', as a song',sl if os.path.exists(f'{OUT}/og/{sl}.jpg') else 'home',sl)
+    for n in APPS: hop(n,'/','Musical Summaries: Songs Based on Books','home','profile',n)
     open(OUT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     open(OUT+'/404.html','w').write(f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Page not found | Musical Summaries</title><body style="margin:0;background:#ffc629;color:#24103b;font:18px/1.5 system-ui;padding:12vh 24px"><h1 style="font:700 48px/1 Georgia">That page is missing from the shelf</h1><p><a style="color:inherit" href="{SITE}/songs/">See all the songs</a></p>')
     open(OUT+'/.nojekyll','w').write('')

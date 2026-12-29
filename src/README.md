@@ -31,3 +31,8 @@ A value of `site` instead of a YouTube id plays our own cleaned copy, `src/short
 - Any other book comes from Open Library's free search. If that is down, visitors can still ask by typed name.
 - "Request +1" sends the title and author to Avi's Google Form "Musical Summaries: book requests" (Drive of carlosandromeda8). Answers land in the linked sheet `1LG2_4U37PqCqwYU05zQ5UEFs4LMSsTJOs9Ct_yLe88w`. One request per book per browser. Analytics gets `book_request` with the title; typed names and search words are never sent to it.
 - Test after a build: `python3 tests/test_search.py`.
+
+## Short addresses for captions (Avi, 29 Dec 2026)
+- `musicalsummaries.com/gatsby` opens the Gatsby page. The names are in `src/data/short_links.json`; every song needs one, and the build stops without it.
+- Where a link can be tapped, add the app: `/gatsby?fb`, `?ig`, `?yt` or `?tiktok`. Profiles use `/ig`, `/tiktok`, `/yt` and `/fb`. Analytics then shows the app as the source and the song as the campaign. Typed visits show as `shortlink`.
+- These pages are kept out of Google and the sitemap.
