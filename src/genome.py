@@ -1,6 +1,7 @@
 """SEO genome: writes each song page's title, description and opening in the angle it is testing.
 A released song belongs to one group; genome.json says which. Songs without a group use the control wording."""
 import json,re
+import targets
 
 MAX_TITLE=62; MAX_DESC=158
 def load(path):
@@ -33,9 +34,14 @@ def story(s,first,clip):
     return dict(title=_fit([f'{T}{by}: Summary in {_long(n,"Minute")} Song',f'{T}: Summary in {_long(n,"Minute")} Song',f'{T}: Summary and Song'],MAX_TITLE),
         desc=_fill(s['S'],tail,clip),
         sub=f'The story in {_long(n,"minute")} song by Musical Summaries. Based on the book{by}',meaning_first=False)
-ANGLES={'control':control,'meaning':meaning,'story':story}
+def target(s,first,clip):
+    t=s['target']; n,by=t['name'],_by(s); tail=f" Hear {n if len(n)<=26 else 'it'} as a song." if s['main'] else ' The song is on its way.'; _,lead,hs,hm=targets.KINDS[t['kind']]
+    return dict(title=targets.title(t,MAX_TITLE),desc=_fill(s['M'] if lead else s['S'],tail,clip),
+        sub=f"{'A song' if s['main'] else 'A song on its way'} by Musical Summaries, based on the book{by}",meaning_first=lead,
+        h_summary=hs.format(n=n),h_meaning=hm.format(n=n))
+ANGLES={'control':control,'meaning':meaning,'story':story,'target':target}
 
 def angle(s,g):
-    if not s['main']: return 'control'          # songs not released yet are never tested
-    return next((a for a,slugs in g['groups'].items() if s['slug'] in slugs),g['default'])
+    tested=next((a for a,slugs in g['groups'].items() if s['slug'] in slugs),None) if s['main'] else None   # songs not released yet are never tested
+    return tested or ('target' if s.get('target') else g['default'])
 def express(s,g,first,clip): return ANGLES[angle(s,g)](s,first,clip)

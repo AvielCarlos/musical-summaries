@@ -1,6 +1,6 @@
 {
  "round": 1,
- "started": "2026-12-27",
+ "started": null,
  "default": "control",
  "tests": "The angle of the title, description, first line and section order",
  "rules": {
@@ -12,64 +12,75 @@
   "max_chance": 0.1
  },
  "groups": {
-  "control": [
-   "charlottes-web",
-   "dead-souls",
-   "diary-of-a-wimpy-kid",
-   "faust",
-   "ficciones",
-   "great-gatsby",
-   "gullivers-travels",
-   "harry-potter-sorcerers-stone",
-   "how-the-grinch-stole-christmas",
-   "lion-witch-wardrobe",
-   "midnights-children",
-   "night-before-christmas",
-   "nineteen-eighty-four",
-   "nutcracker-and-mouse-king",
-   "one-thousand-and-one-nights",
-   "skipping-christmas"
-  ],
-  "meaning": [
-   "48-laws-of-power",
-   "animal-farm",
-   "cuckoos-nest",
-   "education-of-henry-adams",
-   "gift-of-the-magi",
-   "gone-with-the-wind",
-   "how-my-neighbor-stole-christmas",
-   "kite-runner",
-   "murder-under-the-mistletoe",
-   "oedipus-rex",
-   "polar-express",
-   "rebecca",
-   "red-and-the-black",
-   "the-bible",
-   "the-hobbit"
-  ],
-  "story": [
-   "all-the-kings-men",
-   "blue-carbuncle",
-   "christmas-carol",
-   "handmaids-tale",
-   "hercule-poirots-christmas",
-   "letters-from-father-christmas",
-   "medea",
-   "miracle-on-34th-street",
-   "my-antonia",
-   "oliver-twist",
-   "outlander",
-   "pride-and-prejudice",
-   "solace",
-   "tristram-shandy",
-   "watership-down",
-   "wind-in-the-willows"
-  ]
+  "control": [],
+  "meaning": [],
+  "story": []
  },
  "history": [
   {
    "date": "2026-12-28",
    "note": "Added a Short below the song on 11 released pages, chosen by views, same rule for every group. No titles, descriptions, summaries or meanings changed."
+  },
+  {
+   "date": "2026-12-30",
+   "note": "Avi ended round 1 early, without a verdict, so every song page could use its search target. Its groups are kept here.",
+   "ended_round": 1,
+   "started": "2026-12-27",
+   "groups": {
+    "control": [
+     "charlottes-web",
+     "dead-souls",
+     "diary-of-a-wimpy-kid",
+     "faust",
+     "ficciones",
+     "great-gatsby",
+     "gullivers-travels",
+     "harry-potter-sorcerers-stone",
+     "how-the-grinch-stole-christmas",
+     "lion-witch-wardrobe",
+     "midnights-children",
+     "night-before-christmas",
+     "nineteen-eighty-four",
+     "nutcracker-and-mouse-king",
+     "one-thousand-and-one-nights",
+     "skipping-christmas"
+    ],
+    "meaning": [
+     "48-laws-of-power",
+     "animal-farm",
+     "cuckoos-nest",
+     "education-of-henry-adams",
+     "gift-of-the-magi",
+     "gone-with-the-wind",
+     "how-my-neighbor-stole-christmas",
+     "kite-runner",
+     "murder-under-the-mistletoe",
+     "oedipus-rex",
+     "polar-express",
+     "rebecca",
+     "red-and-the-black",
+     "the-bible",
+     "the-hobbit"
+    ],
+    "story": [
+     "all-the-kings-men",
+     "blue-carbuncle",
+     "christmas-carol",
+     "handmaids-tale",
+     "hercule-poirots-christmas",
+     "letters-from-father-christmas",
+     "medea",
+     "miracle-on-34th-street",
+     "my-antonia",
+     "oliver-twist",
+     "outlander",
+     "pride-and-prejudice",
+     "solace",
+     "tristram-shandy",
+     "watership-down",
+     "wind-in-the-willows"
+    ]
+   }
   }
  ]
 }
