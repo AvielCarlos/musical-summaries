@@ -1,4 +1,4 @@
-"""Checks the search box in a real browser: meaning search, book requests and failures. Nothing leaves this machine: Open Library and the form are faked.
+"""Checks the search box in a real browser: meaning search, book requests and failures. Nothing leaves this machine: Open Library, Wikipedia and the form are faked.
 Run after a build: python3 tests/test_search.py [folder with screenshots]"""
 import sys,os,json,threading,http.server,functools,urllib.parse
 from playwright.sync_api import sync_playwright as P
@@ -7,11 +7,14 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R)); threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://127.0.0.1:{srv.server_port}'
 OL={'docs':[dict(title='The Goldfinch',author_name=['Donna Tartt'],edition_count=60,readinglog_count=2500),dict(title='Summary of The Goldfinch',author_name=['X'],edition_count=9,readinglog_count=99),dict(title='Goldfinch Songs',author_name=['Nobody'],edition_count=1,readinglog_count=0)]}
-sent=[];fail=[False];down=[False]
+WP={'query':{'pages':[dict(index=i,title=t,description=d) for i,(t,d) in enumerate([('Moon Harbor (film)','2009 film by Ann Example'),('Moon Harbor','Topics referred to by the same term'),('Moon Harbor (soundtrack)','2009 soundtrack album by B'),('Moon Harbor (TV series)','American television series (2012–2014)'),('Moon Harbor (video game)','2016 video game'),('Moon Harbor Jones','American film director (born 1970)'),('Moon Harbor season 2','Season of television series')])][::-1]}}
+wp=[];sent=[];fail=[False];down=[False]
 def route(r):
     u=r.request.url
     if u.startswith(U): return r.continue_()
     if 'openlibrary.org/search.json' in u: return r.fulfill(status=503) if down[0] else r.fulfill(json=OL if 'goldfin' in u else {'docs':[]},headers={'access-control-allow-origin':'*'})
+    if 'en.wikipedia.org' in u:
+        wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
     if 'formResponse' in u:
         if fail[0]: return r.abort()
         sent.append(urllib.parse.parse_qs(r.request.post_data)); return r.fulfill(status=200,body='ok')
@@ -23,7 +26,7 @@ with P() as p:
         g.goto(U+'/',wait_until='domcontentloaded'); g.wait_for_timeout(500)
         g.locator('.find,.seek').first.click()
         def type_(q): g.fill('#q',''); g.locator('#q').press_sequentially(q,delay=15); g.wait_for_timeout(900)
-        songs=lambda:g.eval_on_selector_all('.hits a strong','e=>e.map(x=>x.textContent)'); asks=lambda:g.eval_on_selector_all('.ask strong','e=>e.map(x=>x.textContent)'); kinds=lambda:g.eval_on_selector_all('.kinds .req','e=>e.map(x=>x.textContent)')
+        songs=lambda:g.eval_on_selector_all('.hits a strong','e=>e.map(x=>x.textContent)'); asks=lambda:g.eval_on_selector_all('.ask strong','e=>e.map(x=>x.textContent)')
         def shot(n):
             if SHOT: g.screenshot(path=f'{SHOT}/{n}-{vw}.png')
         assert len(songs())==6 and not asks()
@@ -33,16 +36,20 @@ with P() as p:
         type_('1984'); assert songs()[0]=='1984',songs()
         type_('harry potter'); assert any('Sorcerer' in s for s in songs()) and any('Azkaban' in s for s in asks()) and not any('Philosopher' in s for s in asks()),(songs(),asks()); shot('harry')
         type_('goldfin'); assert asks()==['The Goldfinch'],asks()
-        type_('zzkq blorp'); assert not asks() and g.locator('.kinds strong').text_content()=='zzkq blorp' and kinds()==['Book','Movie','TV show','Other'],(asks(),kinds()); shot('unknown')
-        type_('dune'); assert asks()[0]=='Dune' and kinds()==['Movie','TV show','Other'],(asks(),kinds()); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
+        type_('zzkq blorp'); assert asks()==['zzkq blorp'],asks(); shot('unknown')
+        small=lambda:g.eval_on_selector_all('.ask','e=>e.map(x=>x.querySelector("strong").textContent+" / "+x.querySelector("small").textContent)')
+        wp.clear(); type_('incept'); assert small()==['Inception / Movie, 2010'] and not wp,(small(),wp); shot('movie')
+        type_('lion king movie'); assert small()[0]=='The Lion King / Movie, 1994',small()
+        type_('thieves enter dreams'); assert 'Inception / Movie, 2010' in small()[:2],small(); shot('movie-meaning')
+        type_('jurassic park'); assert songs()[0]=='Jurassic Park' and 'Jurassic Park' not in asks(),(songs(),asks())
+        type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016'],small(); shot('wikipedia')
+        g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1']
+        down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); down[0]=False
+        type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
         g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        g.locator('.kinds .req').first.click(); g.wait_for_timeout(300); assert kinds()==['Movie requested','TV show','Other'] and 'the movie' in g.locator('.said').text_content(); shot('movie')
-        assert sent[1]=={'entry.1314775222':['dune'],'entry.1542540809':['Movie']},sent
-        type_('zzkq blorp'); g.locator('.kinds .req').first.click(); g.wait_for_timeout(300); assert sent[2]=={'entry.1314775222':['zzkq blorp']},sent
-        assert 'blorp' not in g.evaluate('JSON.stringify(dataLayer.map(x=>[...x]))')
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==3 and 'search_close' not in ev,ev
-        type_('dune'); assert g.locator('.req').first.text_content()=='Requested' and kinds()[0]=='Movie requested'
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==2 and 'search_close' not in ev,ev
+        type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")
         print(vw,'OK'); c.close()
