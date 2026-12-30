@@ -9,7 +9,7 @@ Each released song page belongs to one of three groups. The groups test the angl
 | `story` | Summary in a 4-Minute Song (real length) | the summary |
 
 - Groups live in `src/genome.json`, wording in `src/genome.py`. They were matched on early Google views, YouTube views and Christmas books.
-- Songs that are not released yet are never tested. New songs start on the control wording and join at the next round.
+- Songs that are not released yet are never tested. New songs start on their search target, or the control wording if they have none, and join at the next round.
 - **While a round runs, do not edit the titles, descriptions, summaries or meanings of tested pages.** Fix real errors, and note them in `history`.
 
 ## Judging
@@ -19,6 +19,12 @@ Each released song page belongs to one of three groups. The groups test the angl
 - `NO_WINNER`: 84 days without a clear answer. Keep the control and try a bolder idea.
 
 A winner becomes the new default, and two new angles are drafted for the next round. Avi approves every round before it is published.
+
+## Search targets
+`src/targets.json` holds the phrase each song page aims for, with its search range (Google Ads, US and Canada) and how strong Google's first page is (0 is open, 100 is taken by big sites). `src/targets.py` turns it into a title and headings.
+
+- Only songs outside the running test use their target. Tested songs keep their group's wording until `groups` in `genome.json` is emptied, then they pick up their target by themselves.
+- Phrase kinds and title patterns are in `KINDS`. A song with no row uses the control wording.
 
 ## Looks
 Not tested yet. It starts at roughly 1,000 visits a month, using the Analytics events `song_preview`, `spotify_tap`, `youtube_tap`, `apple_tap` and `itunes_tap`. Put the Measurement ID in `src/site.json`.
