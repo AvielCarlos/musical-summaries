@@ -53,20 +53,27 @@ const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-
         .map(d=>({t:d.title,a:d.author_name[0],h:plain(d.title+' '+d.author_name[0]).split(/[^a-z0-9]+/)})).filter(d=>w.every(x=>d.h.some(y=>y.startsWith(x))))
         .filter(d=>{const n=key(d.t);return n&&!got.has(n)&&got.add(n)});
       seen.set(k,list);if(q===qq.value){net=list;show()}}catch{}finally{clearTimeout(out)}},450)};
-/* requests go to our own Google Form: the title and author, nothing about the visitor */
+/* requests go to our own Google Form: the title, and the author or the kind of story (Movie, TV show, Other). Nothing about the visitor */
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLScXG2yyDqIXTF3T9vPbBC7EfGYJ3V61TxOiGBnRUW-2zIvXxA/formResponse';
 let mine;try{mine=new Set(JSON.parse(localStorage.getItem('ms-requests')||'[]'))}catch{mine=new Set()}
 const say=$('.said'),qq=q;
-const request=async(b,t,a,typed)=>{b.disabled=true;b.textContent='Sending';
-  try{await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':t,'entry.1542540809':a||''})});
-    mine.add(key(t));try{localStorage.setItem('ms-requests',JSON.stringify([...mine].slice(-300)))}catch{}
-    b.textContent='Requested';b.classList.add('got');say.textContent='Thank you. '+t+' has your vote.';send('book_request',{place:'search',book:typed?'typed in':t})}
+const KINDS=[['Movie',', the movie,'],['TV show',', the TV show,'],['Other','']],vote=(t,kind)=>key(t)+(kind?'|'+kind:'');
+const request=async(b,t,a,typed,kind)=>{b.disabled=true;b.textContent='Sending';
+  try{await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':t,'entry.1542540809':kind||a||''})});
+    mine.add(vote(t,kind));try{localStorage.setItem('ms-requests',JSON.stringify([...mine].slice(-300)))}catch{}
+    b.textContent='Requested';b.classList.add('got');say.textContent='Thank you. '+t+(KINDS.find(k=>k[0]===kind)?.[1]||'')+' has your vote.';send('book_request',{place:'search',book:typed?'typed in':t,kind:kind||'Book'})}
   catch{b.disabled=false;b.textContent='Try again';say.textContent='That did not send. Please check your connection and try again.'}};
 const songRow=s=>{const li=el('li'),a=el('a'),t=el('span');a.href=base+s.u;t.append(el('strong','',s.t),el('small','',s.a+(s.i?'':', coming next')));
   if(s.i){const i=new Image(48,48);i.src=window.IMG?.[s.s]||base+'img/'+s.s+'-320.webp';i.alt='';a.append(i)}else{const i=el('i');i.style.background=s.c;a.append(i)}a.append(t);li.append(a);return li};
-const askRow=(b,typed)=>{const li=el('li','ask'),t=el('span'),x=el('button','req'),had=mine.has(key(b.t));t.append(el('strong','',b.t),el('small','',b.a||'Can’t see your book? Ask for it by name.'));if(typed)t.dataset.clarityMask='true';
+const askRow=b=>{const li=el('li','ask'),t=el('span'),x=el('button','req'),had=mine.has(key(b.t));t.append(el('strong','',b.t),el('small','',b.a));
   x.type='button';x.textContent=had?'Requested':'Request +1';if(had){x.disabled=true;x.classList.add('got')}x.setAttribute('aria-label',(had?'Requested: ':'Request a song of ')+b.t);
-  x.addEventListener('click',()=>{x.removeAttribute('aria-label');request(x,b.t,b.a,typed)});li.append(t,x);return li};
+  x.addEventListener('click',()=>{x.removeAttribute('aria-label');request(x,b.t,b.a)});li.append(t,x);return li};
+/* a movie, show or anything else, asked for by the name the visitor typed */
+const kindRow=(t,book)=>{const li=el('li','kinds'),p=el('p','','Ask for a song of '),r=el('div'),n=el('strong','',t);n.dataset.clarityMask='true';p.append(n,'. What is it?');
+  for(const k of [...(book?['Book']:[]),...KINDS.map(k=>k[0])]){const kind=k==='Book'?'':k,x=el('button','req',k),had=mine.has(vote(t,kind));x.type='button';
+    if(had){x.disabled=true;x.classList.add('got');x.textContent=k+' requested'}
+    x.addEventListener('click',async()=>{await request(x,t,'',true,kind);if(x.disabled)x.textContent=k+' requested'});r.append(x)}
+  li.append(p,r);return li};
 const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slice(0,6).map(songRow));return}
   const w=plain(v).split(/\s+/).filter(Boolean),direct=find(v),names=direct.filter(s=>w.every(x=>s.h.includes(x)));
   const near=M&&v.length>2?M.search(v):[],top=near[0]?.r||0,good=near.filter(x=>x.r>=.5&&x.r>=top*.75).map(x=>x.x);
@@ -74,7 +81,8 @@ const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slic
   const byName=[...wanted.filter(b=>w.every(x=>(' '+b.h).includes(' '+x))),...net],got=new Set(),books=[...byName,...good.filter(x=>!x.song)].filter(b=>{const n=key(b.t);return !DONE.has(n)&&!got.has(n)&&got.add(n)}).slice(0,6);
   const out=list.map(songRow);if(books.length)out.push(el('li','cap','Not a song yet. Which should we do next?'),...books.map(b=>askRow(b)));
   const n=key(v),known=!n||DONE.has(n)||got.has(n);
-  if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(!books.length)out.push(el('li','cap',list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}
+  if(v.length>2&&n){const book=!known&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6);
+    out.push(el('li','cap',!book?'Looking for a movie, a show or something else?':list.length||books.length?'Looking for something else?':'No song of that yet.'),kindRow(v.replace(/\s+/g,' ').slice(0,100),book))}
   hits.replaceChildren(...out)};
 const open=()=>{show();dlg.showModal();q.focus();q.select()};
 document.addEventListener('click',e=>{if(e.target.closest('.find,.seek'))open()});q.addEventListener('input',()=>{say.textContent='';if(q.value.trim().length>1)wake();lookup(q.value);show()});

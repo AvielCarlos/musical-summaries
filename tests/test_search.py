@@ -23,7 +23,7 @@ with P() as p:
         g.goto(U+'/',wait_until='domcontentloaded'); g.wait_for_timeout(500)
         g.locator('.find,.seek').first.click()
         def type_(q): g.fill('#q',''); g.locator('#q').press_sequentially(q,delay=15); g.wait_for_timeout(900)
-        songs=lambda:g.eval_on_selector_all('.hits a strong','e=>e.map(x=>x.textContent)'); asks=lambda:g.eval_on_selector_all('.ask strong','e=>e.map(x=>x.textContent)')
+        songs=lambda:g.eval_on_selector_all('.hits a strong','e=>e.map(x=>x.textContent)'); asks=lambda:g.eval_on_selector_all('.ask strong','e=>e.map(x=>x.textContent)'); kinds=lambda:g.eval_on_selector_all('.kinds .req','e=>e.map(x=>x.textContent)')
         def shot(n):
             if SHOT: g.screenshot(path=f'{SHOT}/{n}-{vw}.png')
         assert len(songs())==6 and not asks()
@@ -33,12 +33,16 @@ with P() as p:
         type_('1984'); assert songs()[0]=='1984',songs()
         type_('harry potter'); assert any('Sorcerer' in s for s in songs()) and any('Azkaban' in s for s in asks()) and not any('Philosopher' in s for s in asks()),(songs(),asks()); shot('harry')
         type_('goldfin'); assert asks()==['The Goldfinch'],asks()
-        type_('zzkq blorp'); assert asks()==['zzkq blorp'],asks(); shot('unknown')
-        type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
+        type_('zzkq blorp'); assert not asks() and g.locator('.kinds strong').text_content()=='zzkq blorp' and kinds()==['Book','Movie','TV show','Other'],(asks(),kinds()); shot('unknown')
+        type_('dune'); assert asks()[0]=='Dune' and kinds()==['Movie','TV show','Other'],(asks(),kinds()); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
         g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==1 and 'search_close' not in ev,ev
-        type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
+        g.locator('.kinds .req').first.click(); g.wait_for_timeout(300); assert kinds()==['Movie requested','TV show','Other'] and 'the movie' in g.locator('.said').text_content(); shot('movie')
+        assert sent[1]=={'entry.1314775222':['dune'],'entry.1542540809':['Movie']},sent
+        type_('zzkq blorp'); g.locator('.kinds .req').first.click(); g.wait_for_timeout(300); assert sent[2]=={'entry.1314775222':['zzkq blorp']},sent
+        assert 'blorp' not in g.evaluate('JSON.stringify(dataLayer.map(x=>[...x]))')
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==3 and 'search_close' not in ev,ev
+        type_('dune'); assert g.locator('.req').first.text_content()=='Requested' and kinds()[0]=='Movie requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")
         print(vw,'OK'); c.close()
