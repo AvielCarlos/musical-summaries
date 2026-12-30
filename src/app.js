@@ -1,7 +1,7 @@
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const base=document.body.dataset.base, songs=window.SONGS||[];
-const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2019']/g,'');
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2019']/g,'').replace(/&/g,' and ');
 const index=songs.map(s=>({...s,h:plain(s.t+' '+s.a),d:plain(s.k)}));
 const find=q=>{const w=plain(q).split(/\s+/).filter(Boolean);if(!w.length)return[];
   return index.map(s=>({s,r:w.every(x=>s.h.includes(x))?2:w.every(x=>s.h.includes(x)||new RegExp('\\b'+x.replace(/\W/g,'')).test(s.d))?1:0})).filter(x=>x.r).sort((a,b)=>b.r-a.r).map(x=>x.s)};
@@ -44,15 +44,18 @@ const key=s=>plain(s).replace(/^(the|a|an) /,'').replace(/[:(].*/,'').replace(/[
 const DONE=new Set([...songs.map(s=>key(s.t)),...['Nineteen Eighty-Four','Harry Potter and the Philosopher’s Stone','A Song of Ice and Fire','Arabian Nights','The Arabian Nights','A Visit from St. Nicholas','The Fellowship of the Ring','The Two Towers','The Return of the King','Alice in Wonderland','The Holy Bible','Holy Bible'].map(key)]);
 const JUNK=/\b(summary|summaries|study guide|workbook|companion|sparknotes|cliffs ?notes|gradesaver|notes on|analysis|journal|calendar|coloring|colouring|guest book|box(ed)? set|collection set|quiz|erotic\w*|kama ?sutra)\b|\/| \d+-book/i;
 /* any other film, show, game or stage work: Wikipedia's title search. Its one-line description says what each page is */
-const work=(t,kind,year,k='')=>({t:t.replace(/ \([^)]*\)$/,''),a:kind+(year?', '+year:''),kind,year,k,h:plain(t+' '+kind+(kind==='Movie'?' film ':' ')+year)});
+const work=(t,kind,year,k='')=>({t:t.replace(/ \([^)]*\)$/,''),a:kind+(year?', '+year:''),kind,year,k,h:plain(t),x:plain(kind+(kind==='Movie'?' film ':' ')+year)});
+/* does the title hold every typed word? The kind and year may help (dune movie, dune 2021) but do not count alone */
+const holds=(b,w)=>{const t=' '+b.h.replace(/[^a-z0-9]+/g,' '),x=' '+(b.x||'');return w.some(y=>t.includes(' '+y))&&w.every(y=>t.includes(' '+y)||x.includes(' '+y))};
+let rest=0;
 const NOTWORK=/\b(albums?|soundtracks?|songs?|singles?|episodes?|seasons?|characters?|awards?|ceremony|festival|born|actors?|actress|actor's|directors?|producers?|composers?|singers?|musicians?|writers?|company|studios?|developers?|publishers?|franchise|lists?|topics|genre|band|magazine|convention|awareness|console|engine|artist|marathon|critics?|erotic|porn\w*)\b/i;
 const KINDS=[['TV show',/\b(tv|television|web|anime|animated|drama|comedy)\b.*\b(series|show|sitcom|miniseries|programme?|serial)\b|\bsitcom\b|\bminiseries\b|\bgame show\b/i],['Movie',/\b(films?|movie)\b/i],['Game',/\b(video|computer|mobile|board|card|role-playing|adventure|puzzle|horror|platform|strategy)\b.*\bgames?\b/i],['Musical',/\bmusical\b/i],['Opera',/\bopera\b/i],['Ballet',/\bballet\b/i],['Play',/\b(stage )?play\b/i],['Podcast',/\bpodcast\b/i],['Comic',/\b(comics?|manga|graphic novel|webtoon)\b/i],['Fairy tale',/\b(fairy|folk) ?tale\b/i],['Poem',/\bpoem\b/i]];
 const kindOf=d=>NOTWORK.test(d)?'':KINDS.find(k=>k[1].test(d))?.[0]||'';
 const titles=async(k,w,signal)=>{
   const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=description&generator=prefixsearch&gpslimit=20&gpssearch='+encodeURIComponent(k),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
-  if(!r.ok)throw r.status;const j=await r.json();if(j.error)throw j.error.code;
+  if(r.status===429)rest=Date.now()+60000;if(!r.ok)throw r.status;const j=await r.json();if(j.error)throw j.error.code;
   const all=(j.query?.pages||[]).sort((a,b)=>a.index-b.index).flatMap(p=>{const d=p.description||'',kind=kindOf(d);return kind?[work(p.title,kind,(d.match(/\b(1[5-9]|20)\d\d\b/)||[''])[0])]:[]});
-  const same=all.filter(b=>w.every(x=>(' '+b.h).includes(' '+x)));return same.length?same:all.slice(0,3)};
+  const same=all.filter(b=>holds(b,w));return same.length?same:all.slice(0,3)};
 const seen=new Map();let wait,ask;
 const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-9]+/).filter(Boolean);net=[];wiki=[];busy=false;if(w.join('').length<3)return;
   const k=w.join(' ');if(seen.has(k)){[net,wiki]=seen.get(k);return}
@@ -64,10 +67,10 @@ const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-
       return(await r.json()).docs.filter(d=>d.title&&d.author_name&&d.title.length<90&&!JUNK.test(d.title)&&((d.readinglog_count||0)>=15||(d.edition_count||0)>=5))
         .map(d=>({t:d.title,a:d.author_name[0],h:plain(d.title+' '+d.author_name[0]).split(/[^a-z0-9]+/)})).filter(d=>w.every(x=>d.h.some(y=>y.startsWith(x))))
         .filter(d=>{const n=key(d.t);return n&&!got.has(n)&&got.add(n)})};
-    /* Wikipedia limits how often a visitor may ask, so it is left alone when our own list has the title */
-    const others=async()=>{await meaning;const has=b=>w.every(x=>(' '+b.h).includes(' '+x));return screen.some(has)||songs.some(s=>key(s.t)===key(k))?[]:titles(k,w,c.signal)};
+    /* Wikipedia limits how often a visitor may ask: no long descriptions, and a minute's rest when it says no */
+    const others=async()=>{if(w.length>8)return[];if(Date.now()<rest)throw 429;return titles(k,w,c.signal)};
     const [a,b]=await Promise.allSettled([books(),others()]);clearTimeout(out);if(c!==ask||q!==qq.value)return;
-    net=a.value||[];wiki=b.value||[];busy=false;if(a.value&&b.value)seen.set(k,[net,wiki]);show()},450)};
+    net=a.value||[];wiki=b.value||[];busy=false;if(a.value&&b.value)seen.set(k,[net,wiki]);show()},600)};
 /* requests go to our own Google Form: the title and the author (or the kind and year, such as "Movie, 2010"), nothing about the visitor */
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLScXG2yyDqIXTF3T9vPbBC7EfGYJ3V61TxOiGBnRUW-2zIvXxA/formResponse';
 let mine;try{mine=new Set(JSON.parse(localStorage.getItem('ms-requests')||'[]'))}catch{mine=new Set()}
@@ -80,17 +83,19 @@ const request=async(b,item,typed)=>{const{t,a}=item;b.disabled=true;b.textConten
   catch{b.disabled=false;b.textContent='Try again';say.textContent='That did not send. Please check your connection and try again.'}};
 const songRow=s=>{const li=el('li'),a=el('a'),t=el('span');a.href=base+s.u;t.append(el('strong','',s.t),el('small','',s.a+(s.i?'':', coming next')));
   if(s.i){const i=new Image(48,48);i.src=window.IMG?.[s.s]||base+'img/'+s.s+'-320.webp';i.alt='';a.append(i)}else{const i=el('i');i.style.background=s.c;a.append(i)}a.append(t);li.append(a);return li};
-const askRow=(b,typed)=>{const li=el('li','ask'),t=el('span'),x=el('button','req'),had=mine.has(vote(b));t.append(el('strong','',b.t),el('small','',b.a||'Can’t see it? Ask for it by name.'));if(typed)t.dataset.clarityMask='true';
+const askRow=(b,typed)=>{const li=el('li','ask'),t=el('span'),x=el('button','req'),had=mine.has(vote(b));t.append(el('strong','',b.t),el('small','',b.kind?b.a:b.a?'Book, '+b.a:'Can’t see it? Ask for it by name.'));if(typed)t.dataset.clarityMask='true';
   x.type='button';x.textContent=had?'Requested':'Request +1';if(had){x.disabled=true;x.classList.add('got')}x.setAttribute('aria-label',(had?'Requested: ':'Request a song of ')+b.t+(b.kind?', '+b.a:''));
   x.addEventListener('click',()=>{x.removeAttribute('aria-label');request(x,b,typed)});li.append(t,x);return li};
 const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slice(0,6).map(songRow));return}
   const w=plain(v).split(/\s+/).filter(Boolean),direct=find(v),names=direct.filter(s=>w.every(x=>s.h.includes(x)));
   const near=M&&v.length>2?M.search(v):[],top=near[0]?.r||0,good=near.filter(x=>x.r>=.5&&x.r>=top*.75).map(x=>x.x);
   const list=[...new Set([...names,...good.filter(x=>x.song).map(x=>x.song).slice(0,4),...direct])].slice(0,names.length>6?12:6);
-  const n=key(v),named=b=>w.every(x=>(' '+b.h).includes(' '+x)),mix=[];for(let i=0;i<Math.max(net.length,wiki.length);i++)mix.push(...[net[i],wiki[i]].filter(Boolean));
-  const byName=[...wanted.filter(named),...screen.filter(named),...mix],exact=b=>key(b.t)===n?0:1;byName.sort((a,b)=>exact(a)-exact(b));
-  const got=new Set(),books=[...byName,...(byName.some(b=>!exact(b))?[]:good.filter(x=>!x.song))].filter(b=>{const n=vote(b);return !DONE.has(key(b.t))&&!got.has(n)&&got.add(n)}).slice(0,8);
-  const out=list.map(songRow);if(books.length)out.push(el('li','cap','Not a song yet. Which should we do next?'),...books.map(b=>askRow(b)));
+  const n=key(v),ws=w.map(x=>x.replace(/[^a-z0-9]/g,'')).filter(Boolean),named=b=>ws.length>0&&holds(b,ws),mix=[];for(let i=0;i<Math.max(net.length,wiki.length);i++)mix.push(...[net[i],wiki[i]].filter(b=>b&&!(b.kind&&screen.some(s=>s.kind===b.kind&&key(s.t)===key(b.t)&&(!b.year||Math.abs(s.year-b.year)<2)))));
+  const byName=[...wanted.filter(named),...screen.filter(named),...mix],exact=b=>key(b.t)===n?0:1;
+  /* every version of a title stays together: the title typed first, then the book, then the others by year */
+  const at=new Map();byName.forEach(b=>{const k=key(b.t);if(!at.has(k))at.set(k,at.size)});byName.sort((a,b)=>exact(a)-exact(b)||at.get(key(a.t))-at.get(key(b.t))||(a.kind?1:0)-(b.kind?1:0)||(a.year||0)-(b.year||0));
+  const got=new Set(),books=[...byName,...(byName.some(b=>!exact(b))?[]:good.filter(x=>!x.song))].filter(b=>{const n=vote(b);return !(DONE.has(key(b.t))&&(!b.kind||!byName.includes(b)))&&!got.has(n)&&got.add(n)}).slice(0,12);
+  const out=list.map(songRow);if(books.length)out.push(el('li','cap',books.every(b=>DONE.has(key(b.t)))?'Want another version as a song?':'Not a song yet. Which should we do next?'),...books.map(b=>askRow(b)));
   const known=!n||DONE.has(n)||books.some(b=>key(b.t)===n);
   if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(busy)out.push(el('li','cap','Looking for it'));else{if(!books.length)out.push(el('li','cap',list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}}
   hits.replaceChildren(...out)};

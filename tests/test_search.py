@@ -25,26 +25,28 @@ with P() as p:
         sent.clear(); c=b.new_context(viewport={'width':vw,'height':vh}); g=c.new_page(); g.on('pageerror',lambda e:er.append(str(e))); g.route('**/*',route)
         g.goto(U+'/',wait_until='domcontentloaded'); g.wait_for_timeout(500)
         g.locator('.find,.seek').first.click()
-        def type_(q): g.fill('#q',''); g.locator('#q').press_sequentially(q,delay=15); g.wait_for_timeout(900)
+        def type_(q): g.fill('#q',''); g.locator('#q').press_sequentially(q,delay=15); g.wait_for_timeout(1050)
         songs=lambda:g.eval_on_selector_all('.hits a strong','e=>e.map(x=>x.textContent)'); asks=lambda:g.eval_on_selector_all('.ask strong','e=>e.map(x=>x.textContent)')
+        small=lambda:g.eval_on_selector_all('.ask','e=>e.map(x=>x.querySelector("strong").textContent+" / "+x.querySelector("small").textContent)')
         def shot(n):
             if SHOT: g.screenshot(path=f'{SHOT}/{n}-{vw}.png')
         assert len(songs())==6 and not asks()
         type_('whale hunting captain'); g.wait_for_timeout(1500); assert asks()[0]=='Moby-Dick',(songs(),asks()); shot('meaning')
         type_('pig and spider friendship'); assert songs()[0].startswith('Charlotte'),songs(); shot('song')
-        type_('gatsby'); assert songs()[0]=='The Great Gatsby' and 'The Great Gatsby' not in asks(),(songs(),asks())
-        type_('1984'); assert songs()[0]=='1984',songs()
+        type_('gatsby'); assert songs()[0]=='The Great Gatsby' and small()[:3]==['The Great Gatsby / Movie, 1974','The Great Gatsby / Movie, 2013','The Great Gatsby / Musical, 2023'],(songs(),small()); shot('gatsby')
+        type_('1984'); assert songs()[0]=='1984' and small()==['1984 / Movie, 1984'],(songs(),small())
         type_('harry potter'); assert any('Sorcerer' in s for s in songs()) and any('Azkaban' in s for s in asks()) and not any('Philosopher' in s for s in asks()),(songs(),asks()); shot('harry')
         type_('goldfin'); assert asks()==['The Goldfinch'],asks()
         type_('zzkq blorp'); assert asks()==['zzkq blorp'],asks(); shot('unknown')
-        small=lambda:g.eval_on_selector_all('.ask','e=>e.map(x=>x.querySelector("strong").textContent+" / "+x.querySelector("small").textContent)')
-        wp.clear(); type_('incept'); assert small()==['Inception / Movie, 2010'] and not wp,(small(),wp); shot('movie')
+        wp.clear(); type_('incept'); assert small()==['Inception / Movie, 2010'],small(); shot('movie')
         type_('lion king movie'); assert small()[0]=='The Lion King / Movie, 1994',small()
         type_('thieves enter dreams'); assert 'Inception / Movie, 2010' in small()[:2],small(); shot('movie-meaning')
-        type_('jurassic park'); assert songs()[0]=='Jurassic Park' and 'Jurassic Park' not in asks(),(songs(),asks())
+        type_('jurassic park'); assert songs()[0]=='Jurassic Park' and small()==['Jurassic Park / Movie, 1993'],(songs(),small())
+        type_('dune'); assert small()[:4]==['Dune / Book, Frank Herbert','Dune / Movie, 1984','Dune / Movie, 2021','Dune: Part Two / Movie, 2024'],small(); shot('dune')
+        type_('pride and prejudice'); assert small()==['Pride and Prejudice / TV show, 1995','Pride & Prejudice / Movie, 2005'],small()
         type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016'],small(); shot('wikipedia')
         g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1']
-        down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); down[0]=False
+        down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); n=len(wp); type_('zzkq blorr'); assert len(wp)==n,'asked Wikipedia again after a refusal'; down[0]=False
         type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
         g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent

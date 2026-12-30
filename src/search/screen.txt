@@ -412,3 +412,200 @@ The Ugly Duckling|1843|a mocked bird grows into a swan
 The Snow Queen|1844|a girl travels north to save a boy with ice in his heart
 The Emperor's New Clothes|1837|a vain ruler walks naked and only a child says so
 The Pied Piper of Hamelin|1284|a piper leads the rats, then the children, out of town
+# Movie
+The Great Gatsby|1974|
+The Great Gatsby|2013|
+The Handmaid's Tale|1990|
+Animal Farm|1954|
+Diary of a Wimpy Kid|2010|
+Rebecca|1940|
+Rebecca|2020|
+Watership Down|1978|
+The Kite Runner|2007|
+Charlotte's Web|1973|
+Charlotte's Web|2006|
+Oliver Twist|1948|
+Oliver Twist|2005|
+Gone with the Wind|1939|
+The Muppet Christmas Carol|1992|
+A Christmas Carol|1938|
+A Christmas Carol|2009|
+Gulliver's Travels|2010|
+The Chronicles of Narnia: The Lion, the Witch and the Wardrobe|2005|
+One Flew Over the Cuckoo's Nest|1975|
+Pride & Prejudice|2005|
+Miracle on 34th Street|1947|
+Miracle on 34th Street|1994|
+How the Grinch Stole Christmas|2000|
+Christmas with the Kranks|2004|
+The Polar Express|2004|
+Harry Potter and the Sorcerer's Stone|2001|
+Harry Potter and the Chamber of Secrets|2002|
+Harry Potter and the Prisoner of Azkaban|2004|
+Harry Potter and the Goblet of Fire|2005|
+Harry Potter and the Order of the Phoenix|2007|
+Harry Potter and the Half-Blood Prince|2009|
+Harry Potter and the Deathly Hallows|2010|
+The Hobbit: An Unexpected Journey|2012|
+1984 (Nineteen Eighty-Four)|1984|
+All the King's Men|1949|
+All the King's Men|2006|
+Midnight's Children|2012|
+Coraline|2009|
+The Little Prince|2015|
+Alice in Wonderland|1951|
+Alice in Wonderland|2010|
+Twilight|2008|
+Dracula|1931|
+Bram Stoker's Dracula|1992|
+Frankenstein|1931|
+Frankenstein|2025|
+To Kill a Mockingbird|1962|
+The Lord of the Rings: The Fellowship of the Ring|2001|
+The Lord of the Rings: The Two Towers|2002|
+The Lord of the Rings: The Return of the King|2003|
+Jurassic Park|1993|
+Dune|1984|
+Dune|2021|
+Dune: Part Two|2024|
+Little Women|1994|
+Little Women|2019|
+Emma|2020|
+Sense and Sensibility|1995|
+Wuthering Heights|1939|
+Jane Eyre|2011|
+Romeo + Juliet|1996|
+Hamlet|1996|
+The Hunger Games|2012|
+The Hunger Games: Catching Fire|2013|
+Holes|2003|
+Matilda|1996|
+Les Misérables|2012|
+The Phantom of the Opera|2004|
+The Color Purple|1985|
+Life of Pi|2012|
+The Martian|2015|
+The Lion King|2019|
+Aladdin|2019|
+Beauty and the Beast|2017|
+The Little Mermaid|2023|
+Mulan|2020|
+Cinderella|2015|
+Pinocchio|1940|
+Peter Pan|1953|
+The Jungle Book|1967|
+The Jungle Book|2016|
+Willy Wonka & the Chocolate Factory|1971|
+Charlie and the Chocolate Factory|2005|
+Wicked|2024|
+West Side Story|1961|
+West Side Story|2021|
+The Sound of Music|1965|
+Chicago|2002|
+Cabaret|1972|
+Fiddler on the Roof|1971|
+My Fair Lady|1964|
+Annie|1982|
+Rent|2005|
+Hairspray|1988|
+Hairspray|2007|
+Mamma Mia!|2008|
+Sweeney Todd: The Demon Barber of Fleet Street|2007|
+Into the Woods|2014|
+Little Shop of Horrors|1986|
+Evita|1996|
+A Streetcar Named Desire|1951|
+12 Angry Men|1957|
+The Crucible|1996|
+Westworld|1973|
+M*A*S*H|1970|
+The Addams Family|1991|
+Pet Sematary|1989|
+Carrie|1976|
+It|2017|
+Misery|1990|
+The Green Mile|1999|
+Lord of the Flies|1990|
+Of Mice and Men|1992|
+The Outsiders|1983|
+The Hobbit|1977|
+Super Mario Bros.|1993|
+The Super Mario Bros. Movie|2023|
+A Minecraft Movie|2025|
+Resident Evil|2002|
+Gone Girl|2014|
+The Silence of the Lambs|1991|
+The Da Vinci Code|2006|
+Howl's Moving Castle|2004|
+Fahrenheit 451|1966|
+V for Vendetta|2005|
+Watchmen|2009|
+No Country for Old Men|2007|
+The Fault in Our Stars|2014|
+Crazy Rich Asians|2018|
+Brave New World|1998|
+# TV show
+The Handmaid's Tale|2017|
+Watership Down|2018|
+Pride and Prejudice|1995|
+Outlander|2014|
+Agatha Christie's Poirot|1989|
+How the Grinch Stole Christmas!|1966|
+Game of Thrones|2011|
+The Lord of the Rings: The Rings of Power|2022|
+Frank Herbert's Dune|2000|
+Emma|2009|
+Percy Jackson and the Olympians|2023|
+The Witcher|2019|
+Good Omens|2019|
+Fargo|2014|
+The Addams Family|1964|
+Watchmen|2019|
+Brave New World|2020|
+The Karate Kid: Cobra Kai|2018|
+Big Little Lies|2017|
+Normal People|2020|
+# Musical
+The Great Gatsby|2023|
+Oliver!|1960|
+How the Grinch Stole Christmas!|1994|
+Charlie and the Chocolate Factory|2013|
+Matilda the Musical|2010|
+The Color Purple|2005|
+The Lion King|1997|
+Aladdin|2011|
+Beauty and the Beast|1994|
+The Little Mermaid|2007|
+Frozen|2017|
+Titanic|1997|
+Shrek the Musical|2008|
+Mary Poppins|2004|
+Moulin Rouge!|2018|
+Beetlejuice|2018|
+Mean Girls|2017|
+Legally Blonde|2007|
+Back to the Future|2020|
+Grease|1971|
+Heathers|2010|
+The Addams Family|2009|
+Little Women|2005|
+Percy Jackson: The Lightning Thief|2014|
+The Notebook|2022|
+The Outsiders|2023|
+# Play
+One Flew Over the Cuckoo's Nest|1963|
+The Kite Runner|2007|
+To Kill a Mockingbird|2018|
+Harry Potter and the Cursed Child|2016|
+Peter Pan|1904|
+# Opera
+The Handmaid's Tale|2000|
+Faust|1859|
+# Ballet
+The Nutcracker|1892|
+Cinderella|1945|
+Romeo and Juliet|1938|
+The Sleeping Beauty|1890|
+# Game
+Hogwarts Legacy|2023|
+Dune II|1992|
