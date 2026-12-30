@@ -1,7 +1,10 @@
 import sys,os,json,random,datetime,unittest
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); sys.path.insert(0,R+'/src')
 import genome,targets,genome_score as gs
-G=genome.load(R+'/src/genome.json'); U='https://musicalsummaries.com/songs/%s/'
+G=genome.load(R+'/src/genome.json'); 
+LAST=[h['groups'] for h in G['history'] if h.get('groups')]
+if not any(G['groups'].values()): G=dict(G,groups=LAST[-1])   # between rounds, judge with the last round's groups
+U='https://musicalsummaries.com/songs/%s/'
 def rows(rates,imp,seed=1):
     rnd=random.Random(seed); out=[]
     for a,ss in G['groups'].items():
