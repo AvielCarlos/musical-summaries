@@ -12,6 +12,12 @@ The address is set to https://musicalsummaries.com. For another address, rebuild
 ## After going live
 Add the site to Google Search Console and submit `sitemap.xml`.
 
+## Look
+The site shares its look with atdao.org (Avi, 31 Dec 2026): night background, Marcellus and Instrument Sans, glass panes, and one 3D figure drawn live behind every page.
+- `src/field.js` draws the figure: an open book, a winding staff and a record. Sections pick a camera view with `data-cam` and a colour with `data-hue`; the views are in `VIEWS`. Song pages use a light version of the cover's own colour.
+- `src/still.jpg` is a picture of the figure, for browsers without WebGL, the 404 page and share cards. Take it again if the figure changes.
+- The footer has a Pause motion button, and the figure stays still for visitors who ask for less motion.
+
 ## Add a song
 1. Copy a block in a songs file: `@slug|Title|Author|Year|shelves|key`, then S: (story), O: (origins), B: (behind the song). Optional `Q: question | answer` lines add questions people search for. A song about something that is not a book gets a line `K: movie`, `K: show`, `K: game` or `K: topic` (history, science, a person, an idea). Author is then the director or maker, and stays empty for a topic. Give the page a search target in `targets.json` (see `GENOME.md`).
 2. Add its Spotify details to `src/data/spotify.json`, its YouTube ID to `src/data/youtube.json`, its Apple Music ids to `src/data/apple.json` (keyed by Spotify track; from https://itunes.apple.com/lookup?id=1863788383&entity=song&limit=200), its cover to `src/covers/`, and its key to MATCH in `build.py`.

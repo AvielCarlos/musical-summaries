@@ -170,3 +170,9 @@ if(document.body.dataset.embed==='on'){
     catch{const i=document.createElement('iframe');i.title='Spotify preview';i.height=80;i.allow='autoplay; encrypted-media';i.src='https://open.spotify.com/embed/track/'+d.track;frame.replaceChildren(i);api=null}});
   $('button',dock).addEventListener('click',()=>{ctl?.destroy?.();ctl=null;frame.replaceChildren();dock.hidden=true;document.body.classList.remove('docked')});}
 }
+
+/* the dots down the side of the home page, and the phone menu */
+{const follow=()=>{const dots=document.querySelectorAll('.dots a');
+if(dots.length&&window.IntersectionObserver){const io=new IntersectionObserver(es=>es.forEach(e=>{const a=document.querySelector(`.dots a[href="#${e.target.id}"]`);if(!a)return;if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}),{rootMargin:'-50% 0px -50% 0px'});
+  dots.forEach(a=>{const s=document.querySelector(a.hash);if(s)io.observe(s)})}};follow();addEventListener('pagechange',follow);
+const menu=document.querySelector('.menu');menu?.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});}
