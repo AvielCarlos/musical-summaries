@@ -94,14 +94,22 @@ const prog = (v, f) => { const p = gl.createProgram(), h = '#version 300 es\npre
   return { p, u }; };
 const HEAD = `uniform mat4 VP; uniform mat4 M[${N_GROUPS}]; uniform vec4 C[${N_GROUPS}]; uniform vec2 off;`;
 
-let bgP, lineP, meshP, dustP;
+let bgP, lineP, meshP, dustP, vinylP;
 try {
 bgP = prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
-`uniform vec2 res,at;uniform vec3 hue;uniform float dim;out vec4 o;
+`uniform vec2 res,at,look;uniform vec3 hue;uniform float dim,real,time;out vec4 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+float cloud(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return s;}
+/* a night sky far from any city: faint clouds of gas, dark dust, and stars of every size and warmth */
+vec3 sky(vec2 q){vec3 c=vec3(.006,.008,.016);vec2 w=q*.8+look*.5;float a=cloud(w+cloud(w*1.7)*.9),b=cloud(w*1.3+9.),band=exp(-pow(q.x*.55+q.y*.8+look.y*.3-.1,2.)*2.2);
+c+=band*(vec3(.09,.08,.17)*pow(a,2.)*2.6+vec3(.2,.06,.13)*pow(b,4.)*2.6+vec3(.03,.09,.17)*pow(a*b*2.,3.))*(1.-.75*smoothstep(.45,.75,cloud(w*2.1+4.)));
+for(int k=0;k<3;k++){float z=18.+float(k)*21.;vec2 g=(q+look*(.35+.25*float(k)))*z,i=floor(g),e=fract(g)-.5;float r=h(i+float(k)*17.),m=pow(h(i+5.),14.);if(r<.66)continue;vec2 s=(vec2(h(i+1.3),h(i+2.7))-.5)*.7;
+float d=length(e-s)*res.y/z*.5,t=.8+.2*sin(time*(1.+3.*r)+r*60.);vec3 k2=mix(vec3(1.,.8,.6),vec3(.7,.82,1.),h(i+8.));c+=k2*t*(exp(-d*d/(res.y*.0007+m*1.5))*(.05+.2*h(i+6.)*h(i+6.)+1.6*m)+m*.12*exp(-d/(res.y*.004)));}
+return c;}
 void main(){vec2 p=(gl_FragCoord.xy/res*2.-1.);vec2 q=(p-at)*vec2(res.x/res.y,1.);float d=length(q);
 vec3 deep=hue*.045+vec3(.012,.011,.02);vec3 c=deep+hue*(.2*exp(-d*d*1.1)+.06*exp(-d*.9))*dim;
-c*=1.-.35*smoothstep(.6,1.9,length(p));o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
+c*=1.-.35*smoothstep(.6,1.9,length(p));if(real>.004)c=mix(c,sky(p*vec2(res.x/res.y,1.))*(1.-.3*smoothstep(.9,2.,length(p))),real);o=vec4(c+(h(gl_FragCoord.xy)-.5)/160.,1.);}`);
 
 lineP = prog(`layout(location=0)in vec2 q;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec2 t;layout(location=4)in vec2 g;
 ${HEAD}uniform vec2 res;uniform float px,time,play;out float d;out float w;out float gw;out float vt;out vec4 col;flat out float gi;
@@ -124,6 +132,26 @@ col.a*=smoothstep(.3,2.,P.w)*mix(1.,.2,smoothstep(16.,60.,P.w));}`,
 `in vec3 vn,ve;in float u;in vec4 col;flat in float sp;out vec4 o;void main(){vec3 v=normalize(ve),n=normalize(vn);float f=abs(dot(n,v)),rim=pow(1.-f,2.4);
 vec3 l=normalize(vec3(.4,.85,.3));float s=pow(abs(dot(n,normalize(l+v))),40.);
 o=vec4((col.rgb*(.035+.2*rim+.13*u*u*u)+vec3(1.,.96,.9)*s*sp)*col.a,1.);}`);
+
+/* the record as pressed vinyl: black, with fine grooves that catch each light as a narrow fan, darker gaps between tracks, and a paper label */
+vinylP = prog(`uniform mat4 VP,M;uniform vec2 off;out vec2 q;out vec3 wp;void main(){q=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*2.95;vec4 W=M*vec4(q.x,0.,q.y,1.);wp=W.xyz;vec4 P=VP*W;P.xy+=off*P.w;gl_Position=P;}`,
+`in vec2 q;in vec3 wp;uniform vec3 eye,hue;uniform mat4 M;uniform float a,time;out vec4 o;
+float h(float x){return fract(sin(x*127.1)*43758.5453);}
+void main(){float r=length(q),px=fwidth(r)+1e-5;if(r>2.9+px)discard;vec3 V=normalize(eye-wp),T=normalize(mat3(M)*vec3(-q.y,0.,q.x)),R=normalize(mat3(M)*vec3(q.x,0.,q.y)),N=vec3(0.,V.y<0.?-1.:1.,0.);
+float gap=0.;for(int i=1;i<6;i++){float g=1.06+float(i)*.31+h(float(i))*.09;gap=max(gap,1.-smoothstep(.008,.02+px,abs(r-g)));}
+float rim=smoothstep(2.8,2.86,r),dead=1.-smoothstep(1.04,1.1,r),flat_=max(max(gap,rim),dead);
+float band=floor(r*46.),loud=.55+.45*h(band),fine=mix(sin(r*620.),0.,smoothstep(.002,.009,px));
+vec3 c=vec3(.008,.008,.011);
+for(int i=0;i<4;i++){vec3 L=normalize(i==0?vec3(.5,.62,.6):i==1?vec3(-.75,.5,-.3):i==2?vec3(.1,.45,-.9):vec3(-.35,.8,.75)),I=i==0?vec3(1.,.93,.82)*1.15:i==1?mix(hue,vec3(.6,.75,1.),.5)*.8:i==2?vec3(.75,.45,1.)*.55:vec3(1.,.55,.4)*.35;L.y*=N.y;
+vec3 H=normalize(L+V);float th=dot(H,T),rh=dot(H,R),fan=exp(-th*th*230.)*(.35+.65*exp(-rh*rh*2.2)),wide=exp(-th*th*26.)*.09;
+vec3 split=.86+.14*cos(6.2832*(rh*3.2+r*.35+vec3(0.,.33,.67)));
+c+=I*(fan*loud*(1.+.35*fine)*split*1.05+wide*loud*1.5)*(1.-flat_)+I*pow(max(dot(H,N),0.),420.)*flat_*1.1;}
+float fr=pow(1.-abs(dot(N,V)),4.);c+=mix(vec3(.12,.15,.26),hue*.3,.4)*fr*.8;c+=vec3(.9,.95,1.)*(1.-smoothstep(0.,.012+px,abs(r-2.875)))*.16;
+if(r<.9){float e=1.-smoothstep(.88-px,.88+px,r);float an=atan(q.y,q.x),paper=.94+.06*h(floor(q.x*90.)+floor(q.y*90.)*91.);vec3 l=mix(hue*.55+.1,vec3(.93,.87,.76),step(.52,r)*step(r,.8))*paper;
+l=mix(l,vec3(.12,.08,.1),(1.-smoothstep(.004,.008+px,abs(r-.52)))+(1.-smoothstep(.004,.008+px,abs(r-.8))));
+float txt=step(.35,h(floor(an*26.)))*step(abs(r-.66),.035)*step(cos(an*2.),.35);l=mix(l,vec3(.2,.13,.16),txt*.75);
+vec3 H=normalize(normalize(vec3(.5,.62*N.y,.6))+V);l*=.42+.75*max(dot(N,normalize(vec3(.5,.62*N.y,.6))),0.)*.7;l+=pow(max(dot(H,N),0.),40.)*.1;c=mix(c,l,e);}
+float al=1.-smoothstep(2.9-px,2.9+px,r);al*=smoothstep(.055-px,.055+px,r);o=vec4(c/(1.+c*.35)*al,al)*a;}`);
 
 dustP = prog(`layout(location=0)in vec4 p;uniform mat4 VP;uniform vec2 off;uniform float time,px,sp;out float a;out float m;
 void main(){vec3 q=p.xyz;float lo=-5.,h=31.;q.y=lo+mod(q.y-lo+time*(.05+.14*p.w),h);float r=time*.03*(.4+p.w);q.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*q.xz;
@@ -155,8 +183,8 @@ const VIEWS = {
   side:   { y: TOP, d: 11, pitch: .62, yaw: 5.2, roll: 0, x: .5, b: .1, s: .35, r: 1.2, f: .1, up: 0, q: .6 },
   all:    { y: 6, d: 27, pitch: .14, yaw: 5.9, roll: 0, x: .5, b: .9, s: .85, r: .9, f: .5, up: 0 },
   rest:   { y: .3, d: 14.5, pitch: .72, yaw: 6.7, roll: 0, x: 0, b: .55, s: .35, r: .2, f: .7, up: 0 },
-  style:  { y: 12.1, d: 9.5, pitch: .5, yaw: 8.2, roll: .1, x: .3, b: .1, s: 1, r: 1.5, f: .1, up: .25, ty: 11.6, td: 9 } };   // choosing a music style: up at the record, where the notes arrive
-for (const v of Object.values(VIEWS)) { v.ty ??= v.y; v.td ??= v.d; v.q ??= 1; }   // ty, td: the same for tall screens, q: how much of the light stays there, behind the words
+  style:  { y: 12.1, d: 9.5, pitch: .5, yaw: 8.2, roll: .1, x: .3, b: .1, s: 1, r: 1.5, f: .1, up: .25, ty: 11.6, td: 9, z: 1 } };   // choosing a music style: up at the record, where the notes arrive
+for (const v of Object.values(VIEWS)) { v.ty ??= v.y; v.td ??= v.d; v.q ??= 1; v.z ??= 0; }   // ty, td: the same for tall screens, q: how much of the light stays there, behind the words
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), paint = () => rgb(document.body.dataset.hue || '#57b9ff');
 let page, sections, dimAll;
 const scan = () => { page = paint(); dimAll = +(document.body.dataset.dim || 1); sections = [...document.querySelectorAll('[data-cam]')].map(el => ({ el, v: { ...VIEWS[el.dataset.cam], h: el.dataset.hue ? rgb(el.dataset.hue) : page } })); };
@@ -210,20 +238,22 @@ function draw() {
     put(G.turn, [cs * cy, sn, -cs * sy, 0, -sn * cy, cs, sn * sy, 0, sy, 0, cy, 0, 0, .02, 0, 1], pale, cur.b * on); }
   const wind = clock * .1;
   put(G.staff, model(0, wind, 0, 1), [.95, .87, .74], cur.s * .62);
-  for (let i = 0; i < 7; i++) put(G.note(i), model(.035 * Math.sin(clock * 1.7 + i * 1.9) * (1 + 2.2 * play), wind, 0, 1), HUE[i].map(v => v * .8 + .2), cur.s * 1.25);
-  put(G.record, model(TOP, -clock * .6, 0, 1), pale, cur.r * .5); put(G.label, model(TOP, -clock * .6, 0, 1), h, cur.r);
+  for (let i = 0; i < 7; i++) put(G.note(i), model(.035 * Math.sin(clock * 1.7 + i * 1.9) * (1 + 2.2 * play), wind, 0, 1), HUE[i].map((v, k) => lerp(v * .8 + .2, [1, .74, .4][k], cur.z * .8)), cur.s * 1.25);
+  put(G.record, model(TOP, -clock * .6, 0, 1), pale, cur.r * .5 * (1 - cur.z)); put(G.label, model(TOP, -clock * .6, 0, 1), h, cur.r * (1 - cur.z));
   put(G.floor, model(-.75, 0, 0, 1 + .02 * Math.sin(clock * .7)), h.map((v, i) => lerp(v, [1, .72, .5][i], .35)), cur.f); put(G.halo, model(-.75, 0, 0, 1 + .05 * Math.sin(clock * .5)), [1, .8, .6], cur.f * .6);
   const ms = new Float32Array(M.flatMap(m => [...m])), cs = new Float32Array(C.flat()), glow = h.map((v, i) => lerp(v, [.42, .3, .72][i], .4));
 
   gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
-  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, glow); gl.uniform1f(bgP.u.dim, dimAll); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.useProgram(bgP.p); gl.uniform2f(bgP.u.res, W, H); gl.uniform2f(bgP.u.at, offX, offY); gl.uniform3fv(bgP.u.hue, glow); gl.uniform1f(bgP.u.dim, dimAll); gl.uniform1f(bgP.u.real, cur.z); gl.uniform1f(bgP.u.time, clock); gl.uniform2f(bgP.u.look, c.yaw * .55, -c.pitch + c.y * .05); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   for (const [P, v] of [[meshP, meshV], [lineP, lineV]]) {
     gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, ms); gl.uniform4fv(P.u.C, cs); gl.uniform2f(P.u.off, offX, offY); gl.bindVertexArray(v);
     if (P === meshP) { gl.uniform3fv(P.u.eye, eye); gl.drawArrays(gl.TRIANGLES, 0, nTris); }
     else { gl.uniform2f(P.u.res, W, H); gl.uniform1f(P.u.px, scale); gl.uniform1f(P.u.time, clock); gl.uniform1f(P.u.play, play); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nLines); }
   }
-  gl.useProgram(dustP.p); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll); gl.uniform3fv(dustP.u.H, HUE.flat());
+  if (cur.z > .01) { const P = vinylP; gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(P.p); gl.bindVertexArray(null); gl.uniformMatrix4fv(P.u.VP, false, vp); gl.uniformMatrix4fv(P.u.M, false, model(TOP, -clock * .6, .012, 1)); gl.uniform2f(P.u.off, offX, offY);
+    gl.uniform3fv(P.u.eye, eye); gl.uniform3fv(P.u.hue, h); gl.uniform1f(P.u.a, Math.min(1, cur.z * 1.4)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE); }
+  gl.useProgram(dustP.p); gl.uniformMatrix4fv(dustP.u.VP, false, vp); gl.uniform2f(dustP.u.off, offX, offY); gl.uniform1f(dustP.u.time, clock); gl.uniform1f(dustP.u.px, scale); gl.uniform1f(dustP.u.dim, dimAll * (1 - .7 * cur.z)); gl.uniform3fv(dustP.u.H, HUE.flat());
   gl.bindVertexArray(dustV); gl.drawArrays(gl.POINTS, 0, DUST);
 }
 function frame(now) {

@@ -127,7 +127,7 @@ PROF=json.load(open(HERE+'/data/profiles.json'))
 def plinks(g,cls='',rel='noopener me'): return ''.join(f'<li><a href="{E(u)}" target="_blank" rel="{rel}"{cls}>{E(n)}</a></li>' for n,u in PROF[g])
 # a new address whenever these files change, so browsers never pair new pages with old styling
 import hashlib
-VER=hashlib.md5(b''.join(open(f'{HERE}/{f}','rb').read() for f in ('style.css','app.js','field.js'))).hexdigest()[:8]
+VER=hashlib.md5(b''.join(open(f'{HERE}/{f}','rb').read() for f in ('style.css','app.js','field.js','galaxy.js'))).hexdigest()[:8]
 VERD=hashlib.md5(json.dumps([[s['slug'],s['title'],s.get('color'),bool(s['main'])] for s in songs]).encode()+b''.join(open(f'{HERE}/{f}','rb').read() for f in ('search/books.json','search/screen.txt','search/song_phrases.json','search/words.bin','search.js'))).hexdigest()[:8]
 LOGO='<svg class="logo" viewBox="-66 -2 368 308" width="42" height="35" aria-hidden="true"><g transform="translate(0 0) scale(1)"><g fill="currentColor"><path d="M0,22C44,-22 96,-6 138,50V142C96,86 44,70 0,114Z"/><path d="M0,126C44,82 96,98 138,154V174C96,118 44,102 0,146Z"/><path d="M300,22C256,-22 204,-6 162,50V142C204,86 256,70 300,114Z"/><path d="M300,126C256,82 204,98 162,154V174C204,118 256,102 300,146Z"/><path d="M0,140C11,129 22,122 33,117V253H0Z"/><path d="M300,140C289,129 278,122 267,117V253H300Z"/><ellipse cx="-16.299999999999997" cy="262" rx="51" ry="37" transform="rotate(-22 -16.299999999999997 262)"/><ellipse cx="250.7" cy="262" rx="51" ry="37" transform="rotate(-22 250.7 262)"/></g><path d="M138,50L150,60L162,50V236L150,221L138,236Z" fill="#f2411f"/></g></svg>'
 SVG_PLAY='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
@@ -305,7 +305,7 @@ for f in PK: shutil.copy(f'{HERE}/press/{f}',OUT+'/press/')
 # ---------- assets ----------
 os.makedirs(OUT+'/fonts',exist_ok=True)
 for f in ('marcellus.woff2','instrument-sans.woff2'): shutil.copy(f'{HERE}/fonts/{f}',OUT+'/fonts/')
-for f in ('style.css','app.js','field.js','still.jpg','icon.svg','apple-touch-icon.png','favicon.ico'): shutil.copy(f'{HERE}/{f}',OUT)
+for f in ('style.css','app.js','field.js','galaxy.js','still.jpg','icon.svg','apple-touch-icon.png','favicon.ico'): shutil.copy(f'{HERE}/{f}',OUT)
 idx=[dict(t=s['title'],a=s['author'],u=url('song',s['slug'],0),s=s['slug'],f=s['shelves'],k=(s['S']).lower(),i=1 if s['main'] else 0,c=s['color']) for s in rank+soon]
 # ---------- search by meaning, and books people can ask for (see README) ----------
 SR=HERE+'/search'; done={re.sub('[^a-z0-9]','',re.sub('^(the|a|an) ','',s['title'].lower())) for s in songs}

@@ -63,7 +63,7 @@ with P() as p:
         type_('tangle hour'); assert small()==['The Tangle Hour / Podcast, Pat Example'],small()
         type_('brindle fight'); assert small()==['Quarrel over Brindles / Political debate','brindle fight / Ask for a song about this.'],small()
         gen=lambda:g.eval_on_selector_all('.ideas .gen','e=>e.map(x=>x.textContent)')
-        type_('norvania'); g.locator('.req').first.click(); g.wait_for_timeout(700); assert g.locator('.dust').count()==1; g.wait_for_timeout(1800); assert g.locator('.step h2').text_content()=='Norvania' and not g.locator('.hits').is_visible() and 'Jazz' in gen() and not g.locator('.dust').count(); shot('style')
+        type_('norvania'); g.locator('.req').first.click(); g.wait_for_timeout(700); assert g.locator('.dust').count()==1; g.wait_for_timeout(3200); assert g.locator('.step h2').text_content()=='Norvania' and not g.locator('.hits').is_visible() and 'Jazz' in gen() and not g.locator('.dust').count(); shot('style')
         g.locator('#genre').press_sequentially('heavy'); assert gen()==['Heavy metal'],gen(); g.locator('.ideas .gen').first.click(); assert g.input_value('#genre')=='Heavy metal' and g.locator('.send').text_content()=='Send it as Heavy metal'
         g.locator('.send').click(); g.wait_for_timeout(1500); assert sent.pop()=={'entry.1314775222':['Norvania'],'entry.1542540809':['Country in Norland; Style: Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content() and g.locator('.hits').is_visible() and g.locator('.req').first.text_content()=='Requested'; shot('thanks')
         ask(1,'whale polka opera'); assert sent.pop()['entry.1542540809']==['Public holiday in Norvania; Style: whale polka opera']
