@@ -609,3 +609,37 @@ The Sleeping Beauty|1890|
 # Game
 Hogwarts Legacy|2023|
 Dune II|1992|
+# Podcast
+The Joe Rogan Experience|2009|long conversations with comedians, fighters and scientists
+Serial|2014|a reporter reexamines a student's murder conviction
+This American Life|1995|true stories of ordinary people around a theme
+Radiolab|2002|curious stories about science and philosophy
+The Daily|2017|one big news story each morning
+Stuff You Should Know|2008|two friends explain how everything works
+Crime Junkie|2017|a true crime case each week
+My Favorite Murder|2016|two comedians talk about murders
+Call Her Daddy|2018|frank talk about dating and celebrity interviews
+SmartLess|2020|three actors surprise each other with guests
+Conan O'Brien Needs a Friend|2018|a comedian looks for friends among celebrities
+Armchair Expert|2018|an actor talks with guests about being human
+Huberman Lab|2021|a brain scientist on sleep, focus and health
+Lex Fridman Podcast|2018|long talks on artificial intelligence, science and love
+The Diary of a CEO|2017|a businessman interviews successful people
+The Rest Is History|2020|two historians tell the stories of the past
+Hardcore History|2006|very long, dramatic episodes about war and empire
+Welcome to Night Vale|2012|radio news from a strange desert town
+S-Town|2017|a clockmaker in alabama and a mystery
+Dirty John|2017|a charming man who was not who he said he was
+The Moth|2008|people tell true stories live on stage
+99% Invisible|2010|the hidden design of everyday things
+Freakonomics Radio|2010|the hidden side of everything
+How I Built This|2016|founders tell how their companies began
+Hidden Brain|2015|the unconscious patterns behind what people do
+Planet Money|2008|the economy explained through stories
+Science Vs|2015|facts against fads
+Lore|2015|dark historical tales behind folklore
+Casefile|2016|an anonymous australian tells true crime cases
+Darknet Diaries|2017|true stories of hackers
+The Magnus Archives|2016|an archivist records statements of the supernatural
+The Adventure Zone|2014|brothers and their father play a fantasy game
+Critical Role|2015|voice actors play dungeons and dragons

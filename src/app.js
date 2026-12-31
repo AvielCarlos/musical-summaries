@@ -12,7 +12,7 @@ const SITES=[[/(^|\.)spotify\.com$/,'spotify'],[/(^|\.)youtube\.com$|^youtu\.be$
 document.addEventListener('click',e=>{const x=e.target.closest('a,button');if(!x)return;
   const place=x.closest('.dock')?'player':x.closest('dialog')?'search':x.closest('header')?'top':x.closest('footer')?'footer':x.closest('.shelf')?'bookshelf':'page';
   const art=$('article[data-song]'),dk=place==='player'&&$('.dock p')?.textContent,song=x.dataset.slug||dk||art?.dataset.song||'none',d={place,song};
-  if(x.matches('.req'))return;if(x.tagName==='BUTTON'){const n=x.matches('.find,.seek')?'search_open':x.closest('.chips')?'filter_tap':x.closest('.dock')?'player_close':x.closest('dialog')?'search_close':'button_tap';send(n,d);return}
+  if(x.matches('.req,.gen'))return;if(x.tagName==='BUTTON'){const n=x.matches('.find,.seek')?'search_open':x.closest('.chips')?'filter_tap':x.closest('.dock')?'player_close':x.closest('dialog')?'search_close':'button_tap';send(n,d);return}
   if(x.dataset.track&&!e.metaKey&&!e.ctrlKey){send('song_preview',d);return}
   if(x.protocol==='mailto:'){send('email_tap',d);return}
   if(x.hasAttribute('download')||/\.zip$/.test(x.pathname)){send('press_download',{...d,file:x.pathname.split('/').pop()});return}
@@ -51,16 +51,29 @@ let rest=0;
 const NOTWORK=/\b(albums?|soundtracks?|songs?|singles?|episodes?|seasons?|characters?|awards?|ceremony|festival|born|actors?|actress|actor's|directors?|producers?|composers?|singers?|musicians?|writers?|company|studios?|developers?|publishers?|franchise|lists?|topics|genre|band|magazine|convention|awareness|console|engine|artist|marathon|critics?|erotic|porn\w*)\b/i;
 const KINDS=[['TV show',/\b(tv|television|web|anime|animated|drama|comedy)\b.*\b(series|show|sitcom|miniseries|programme?|serial)\b|\bsitcom\b|\bminiseries\b|\bgame show\b/i],['Movie',/\b(films?|movie)\b/i],['Game',/\b(video|computer|mobile|board|card|role-playing|adventure|puzzle|horror|platform|strategy)\b.*\bgames?\b/i],['Musical',/\bmusical\b/i],['Opera',/\bopera\b/i],['Ballet',/\bballet\b/i],['Play',/\b(stage )?play\b/i],['Podcast',/\bpodcast\b/i],['Comic',/\b(comics?|manga|graphic novel|webtoon)\b/i],['Fairy tale',/\b(fairy|folk) ?tale\b/i],['Poem',/\bpoem\b/i]];
 const kindOf=d=>NOTWORK.test(d)?'':KINDS.find(k=>k[1].test(d))?.[0]||'';
-/* anything else worth a song: a person, an event, a place, an idea. Offered when it is exactly what was typed, or Wikipedia's first answer */
-const NOTTOPIC=/^$|\b(topics referred to|wikimedia|disambiguation|surname|given name|calendar year|(album|single|song|soundtrack|discography)\b.*\bby|soundtrack|episodes?|seasons?|characters?|ceremony|porn\w*|erotic\w*)\b/i;
-const topic=(t,d)=>({t:t.replace(/ \([^)]*\)$/,''),a:'Topic, '+(d.length>70?d.slice(0,69).replace(/\s+\S*$/,'')+'…':d),kind:'Topic',year:'',k:'',h:plain(t),x:''});
-const titles=async(k,w,signal)=>{
-  const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=description&generator=prefixsearch&gpslimit=20&gpssearch='+encodeURIComponent(k),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+/* anything else worth a song: a person, a country, a holiday, a religion, an event, an issue, an idea. Wikipedia's one line says what it is */
+const NOTTOPIC=/^$|\b(topics referred to|wikimedia|disambiguation|surname|given name|(album|single|song|soundtrack|discography)\b.*\bby|soundtrack|episodes?|seasons?|porn\w*|erotic\w*)\b/i;
+const topic=(t,d)=>{d=d[0].toUpperCase()+d.slice(1);return{t:t.replace(/ \([^)]*\)$/,''),a:d.length>70?d.slice(0,69).replace(/\s+\S*$/,'')+'…':d,kind:'Topic',year:'',k:'',h:plain(t),x:''}};
+const wikipedia=async(how,signal)=>{if(Date.now()<rest)throw 429;
+  const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=description&'+how,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(r.status===429)rest=Date.now()+60000;if(!r.ok)throw r.status;const j=await r.json();if(j.error)throw j.error.code;
-  const pages=(j.query?.pages||[]).sort((a,b)=>a.index-b.index),all=pages.flatMap(p=>{const d=p.description||'',kind=kindOf(d);return kind?[work(p.title,kind,(d.match(/\b(1[5-9]|20)\d\d\b/)||[''])[0])]:[]});
-  const same=all.filter(b=>holds(b,w)),asked=w.join(' ').replace(/^(the|an|a) /,'').replace(/ /g,'');
-  const about=pages.filter((p,i)=>{const d=p.description||'';return !kindOf(d)&&!NOTTOPIC.test(d)&&!/^(List|Outline|Index) of /.test(p.title)&&(i===0||key(p.title)===asked)}).slice(0,2).map(p=>topic(p.title,p.description));
-  return[...(same.length||about.length?same:all.slice(0,3)),...about]};
+  return(j.query?.pages||[]).sort((a,b)=>a.index-b.index).filter(p=>!/^(List|Outline|Index|Timeline) of /.test(p.title)).map((p,i)=>{const d=p.description||'',kind=kindOf(d);
+    return kind?work(p.title,kind,((d+' '+(p.title.match(/\(.*\)$/)||[''])[0]).match(/\b(1[5-9]|20)\d\d\b/)||[''])[0]):NOTTOPIC.test(d)?null:{...topic(p.title,d),first:i===0}}).filter(Boolean)};
+const titles=async(k,w,signal)=>{
+  const all=await wikipedia('generator=prefixsearch&gpslimit=20&gpssearch='+encodeURIComponent(k),signal);
+  /* no title starts like that: pages about it, shown after everything else */
+  if(!all.length)return w.length<2||w.length>6?[]:(await wikipedia('generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(k),signal)).slice(0,4).map(b=>({...b,loose:true}));
+  const works=all.filter(b=>b.kind!=='Topic'),same=works.filter(b=>holds(b,w)),asked=key(k);
+  const about=all.filter(b=>b.kind==='Topic'&&(b.first||holds(b,w))).sort((a,b)=>(key(b.t)===asked)-(key(a.t)===asked)).slice(0,5);
+  return[...(same.length||about.length?same:works.slice(0,3)),...about]};
+/* podcasts: Apple's free search. Only the exact name, or a long-running show that holds two of the typed words */
+let quiet=0;
+const podcasts=async(w,signal)=>{const said=w.includes('podcast'),t=w.filter(x=>x!=='podcast');if(!t.length||w.length>8||Date.now()<quiet)return[];
+  const r=await fetch('https://itunes.apple.com/search?media=podcast&limit=10&term='+encodeURIComponent(t.join(' ')),{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(r.status===403||r.status===429)quiet=Date.now()+60000;if(!r.ok)throw r.status;
+  return(await r.json()).results.filter(p=>p.collectionName&&p.collectionName.length<90&&p.collectionExplicitness!=='explicitOnly'&&!/\b(porn\w*|erotic\w*|sex stories)\b/i.test(p.collectionName))
+    .map(p=>({t:p.collectionName,a:'Podcast, '+p.artistName,kind:'Podcast',year:'',k:'',h:plain(p.collectionName),x:'podcast',n:p.trackCount||0}))
+    .filter(b=>b.n>=5&&key(b.t)===key(t.join(' '))||b.n>=50&&holds(b,t)&&(said||t.length>1)).slice(0,said?4:1)};
 const seen=new Map();let wait,ask;
 const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-9]+/).filter(Boolean);net=[];wiki=[];busy=false;if(w.join('').length<3)return;
   const k=w.join(' ');if(seen.has(k)){[net,wiki]=seen.get(k);return}
@@ -73,18 +86,28 @@ const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-
         .map(d=>({t:d.title,a:d.author_name[0],h:plain(d.title+' '+d.author_name[0]).split(/[^a-z0-9]+/)})).filter(d=>w.every(x=>d.h.some(y=>y.startsWith(x))))
         .filter(d=>{const n=key(d.t);return n&&!got.has(n)&&got.add(n)})};
     /* Wikipedia limits how often a visitor may ask: no long descriptions, and a minute's rest when it says no */
-    const others=async()=>{if(w.length>8)return[];if(Date.now()<rest)throw 429;return titles(k,w,c.signal)};
-    const [a,b]=await Promise.allSettled([books(),others()]);clearTimeout(out);if(c!==ask||q!==qq.value)return;
-    net=a.value||[];wiki=b.value||[];busy=false;if(a.value&&b.value)seen.set(k,[net,wiki]);show()},600)};
+    const others=async()=>{if(w.length>8)return[];return titles(k,w,c.signal)};
+    const [a,b,p]=await Promise.allSettled([books(),others(),podcasts(w,c.signal)]);clearTimeout(out);if(c!==ask||q!==qq.value)return;
+    net=a.value||[];wiki=[...(b.value||[]),...(p.value||[]).filter(x=>!(b.value||[]).some(y=>y.kind==='Podcast'&&key(y.t)===key(x.t)))];busy=false;if(a.value&&b.value&&p.value)seen.set(k,[net,wiki]);show()},600)};
 /* requests go to our own Google Form: the title and the author (or the kind and year, such as "Movie, 2010"), nothing about the visitor */
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLScXG2yyDqIXTF3T9vPbBC7EfGYJ3V61TxOiGBnRUW-2zIvXxA/formResponse';
 let mine;try{mine=new Set(JSON.parse(localStorage.getItem('ms-requests')||'[]'))}catch{mine=new Set()}
 const say=$('.said'),qq=q;
+/* the music they would like: search the list or make one up. One choice for whatever they ask for next. It goes in the form's second answer, so the form stays as it is */
+const GENRES="Pop,Rock,Hip hop,Country,Jazz,Heavy metal,Folk,Musical theatre,Classical,Electronic,Reggae,Gospel,Blues,Soul,R&B,Funk,Disco,Punk,Pop punk,Indie rock,Indie folk,Indie pop,Alternative rock,Classic rock,Hard rock,Glam rock,Progressive rock,Psychedelic rock,Soft rock,Southern rock,Surf rock,Folk rock,Garage rock,Grunge,Emo,Shoegaze,Post-rock,Rockabilly,Rock and roll,Doo-wop,Barbershop,A cappella,Death metal,Black metal,Symphonic metal,Power metal,Thrash metal,Nu metal,Industrial,Hardcore,Ska,Dub,Dancehall,Reggaeton,Salsa,Bachata,Cumbia,Merengue,Tango,Bossa nova,Samba,Mariachi,Ranchera,Corrido,Flamenco,Latin pop,Afrobeats,Afrobeat,Amapiano,Highlife,Rap,Trap,Drill,Boom bap,Lo-fi hip hop,Spoken word,House,Deep house,Techno,Trance,Dubstep,Drum and bass,Ambient,Synthwave,Synth-pop,New wave,Hyperpop,Chiptune,Trip hop,EDM,Eurodance,K-pop,J-pop,City pop,Anime theme,Bollywood,Bhangra,Qawwali,Raga,Arabic pop,Klezmer,Celtic,Irish folk,Scottish pipes,Sea shanty,Bluegrass,Americana,Honky-tonk,Outlaw country,Country pop,Zydeco,Cajun,Swing,Big band,Bebop,Smooth jazz,Ragtime,Dixieland,Cabaret,Torch song,Opera,Baroque,Romantic piano,Orchestral,Film score,Choral,Gregorian chant,Medieval ballad,Madrigal,Waltz,Polka,March,Lullaby,Children's song,Nursery rhyme,Christmas carol,Hymn,Worship,Spiritual,Throat singing,Yodelling,Singer-songwriter,Acoustic,Power ballad,Dream pop,Gothic folk,Dark cabaret,Steampunk,Comedy song".split(',');
+const style=el('div','genre'),pick=el('input'),ideas=el('div','ideas');pick.id='genre';pick.type='text';pick.maxLength=60;pick.autocomplete='off';pick.placeholder='Search, or make one up';
+{const l=el('label','','Music style (if you like)');l.htmlFor='genre';style.append(l,pick,ideas);
+  const suggest=()=>{const w=plain(pick.value).split(/[^a-z0-9]+/).filter(Boolean),fit=GENRES.filter(g=>{const t=' '+plain(g).replace(/[^a-z0-9]+/g,' ');return w.every(x=>t.includes(' '+x))});
+    const chosen=GENRES.some(g=>plain(g)===plain(pick.value.trim()));
+    ideas.replaceChildren(...(chosen?[]:fit.slice(0,6)).map(g=>{const b=el('button','gen',g);b.type='button';b.addEventListener('click',()=>{pick.value=g;suggest()});return b}));
+    if(w.length&&!fit.length)ideas.append(el('small','','Your own style. We like it.'))};
+  pick.addEventListener('input',suggest);suggest()}
+const genreCap=t=>{const li=el('li','cap',t);li.append(style);return li};
 const vote=b=>key(b.t)+(b.kind?'|'+b.a:'');
-const request=async(b,item,typed)=>{const{t,a}=item;b.disabled=true;b.textContent='Sending';
-  try{await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':t,'entry.1542540809':a||''})});
+const request=async(b,item,typed)=>{const{t,a}=item,g=pick.value.trim().replace(/\s+/g,' ');b.disabled=true;b.textContent='Sending';
+  try{await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':t,'entry.1542540809':[a,g&&'Style: '+g].filter(Boolean).join('; ')})});
     mine.add(vote(item));try{localStorage.setItem('ms-requests',JSON.stringify([...mine].slice(-300)))}catch{}
-    b.textContent='Requested';b.classList.add('got');say.textContent='Thank you. '+t+' has your vote.';send('book_request',{place:'search',book:typed?'typed in':t,kind:typed?'typed in':item.kind||'Book'})}
+    b.textContent='Requested';b.classList.add('got');say.textContent='Thank you. '+t+' has your vote'+(g?', in the style of '+g:'')+'.';send('book_request',{place:'search',book:typed?'typed in':t,kind:typed?'typed in':item.kind||'Book',genre:!g?'any':GENRES.find(x=>plain(x)===plain(g))||'their own'})}
   catch{b.disabled=false;b.textContent='Try again';say.textContent='That did not send. Please check your connection and try again.'}};
 const songRow=s=>{const li=el('li'),a=el('a'),t=el('span');a.href=base+s.u;t.append(el('strong','',s.t),el('small','',s.a+(s.i?'':', coming next')));
   if(s.i){const i=new Image(48,48);i.src=window.IMG?.[s.s]||base+'img/'+s.s+'-320.webp';i.alt='';a.append(i)}else{const i=el('i');i.style.background=s.c;a.append(i)}a.append(t);li.append(a);return li};
@@ -96,16 +119,16 @@ const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slic
   const near=M&&v.length>2?M.search(v):[],top=near[0]?.r||0,good=near.filter(x=>x.r>=.5&&x.r>=top*.75).map(x=>x.x);
   const list=[...new Set([...names,...good.filter(x=>x.song).map(x=>x.song).slice(0,4),...direct])].slice(0,names.length>6?12:6);
   const n=key(v),ws=w.map(x=>x.replace(/[^a-z0-9]/g,'')).filter(Boolean),named=b=>ws.length>0&&holds(b,ws),mix=[];for(let i=0;i<Math.max(net.length,wiki.length);i++)mix.push(...[net[i],wiki[i]].filter(b=>b&&!(b.kind&&screen.some(s=>s.kind===b.kind&&key(s.t)===key(b.t)&&(!b.year||Math.abs(s.year-b.year)<2)))));
-  const byName=[...wanted.filter(named),...screen.filter(named),...mix.filter(b=>b.kind!=='Topic'||!DONE.has(key(b.t)))],exact=b=>key(b.t)===n?0:1;
+  const byName=[...wanted.filter(named),...screen.filter(named),...mix.filter(b=>!b.loose&&(b.kind!=='Topic'||!DONE.has(key(b.t))))],exact=b=>key(b.t)===n?0:1;
   /* every version of a title stays together: the title typed first, then the book, then the others by year */
   /* a topic leads its title, unless a well-known book, film or show has the same name (Dune) */
   const famous=new Set([...wanted,...screen].map(b=>key(b.t))),rankOf=b=>b.kind==='Topic'?(famous.has(key(b.t))?3:0):b.kind?2:1;
   const at=new Map();byName.forEach(b=>{const k=key(b.t);if(!at.has(k))at.set(k,at.size)});byName.sort((a,b)=>exact(a)-exact(b)||at.get(key(a.t))-at.get(key(b.t))||rankOf(a)-rankOf(b)||(a.year||0)-(b.year||0));
-  const got=new Set(),books=[...byName,...(byName.some(b=>!exact(b))?[]:good.filter(x=>!x.song))].filter(b=>{const n=vote(b);return !(DONE.has(key(b.t))&&(!b.kind||!byName.includes(b)))&&!got.has(n)&&got.add(n)}).slice(0,12);
-  const out=list.map(songRow);if(books.length)out.push(el('li','cap',books.every(b=>DONE.has(key(b.t)))?'Want another version as a song?':'Not a song yet. Which should we do next?'),...books.map(b=>askRow(b)));
+  const got=new Set(),books=[...byName,...(byName.some(b=>!exact(b))||top<.6&&mix.some(b=>b.loose)?[]:good.filter(x=>!x.song)),...mix.filter(b=>b.loose)].filter(b=>{const n=vote(b);return !(DONE.has(key(b.t))&&(!b.kind||!byName.includes(b)))&&!got.has(n)&&got.add(n)}).slice(0,12);
+  const out=list.map(songRow);if(books.length)out.push(genreCap(books.every(b=>DONE.has(key(b.t)))?'Want another version as a song?':'Not a song yet. Which should we do next?',true),...books.map(b=>askRow(b)));
   const known=!n||DONE.has(n)||books.some(b=>key(b.t)===n);
-  if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(busy)out.push(el('li','cap','Looking for it'));else{if(!books.length)out.push(el('li','cap',list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}}
-  hits.replaceChildren(...out)};
+  if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(busy)out.push(el('li','cap','Looking for it'));else{if(!books.length)out.push(genreCap(list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}}
+  const typing=document.activeElement===pick;hits.replaceChildren(...out);if(typing&&pick.isConnected)pick.focus()};
 const open=()=>{show();dlg.showModal();q.focus();q.select()};
 document.addEventListener('click',e=>{if(e.target.closest('.find,.seek'))open()});q.addEventListener('input',()=>{say.textContent='';if(q.value.trim().length>1)wake();lookup(q.value);show()});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('a',hits)?.click()}});
