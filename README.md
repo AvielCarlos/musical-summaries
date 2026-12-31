@@ -1,5 +1,7 @@
 # Musical Summaries website
 
+Musical Summaries is about anything that can be summed up in a song, not only books (Avi, 31 Dec 2026). The songs so far come from books and other stories, so shelves, song pages and `/songs/` still say so where it is true of what they list.
+
 - `dist/` is the finished website. Upload that folder to any host (GitHub Pages, Netlify, Cloudflare Pages).
 - `src/` is what builds it: `songs1.txt`, `songs2.txt`, `songs3.txt` hold every story, `build.py` makes the pages.
 
@@ -11,7 +13,7 @@ The address is set to https://musicalsummaries.com. For another address, rebuild
 Add the site to Google Search Console and submit `sitemap.xml`.
 
 ## Add a song
-1. Copy a block in a songs file: `@slug|Title|Author|Year|shelves|key`, then S: (story), O: (origins), B: (behind the song). Optional `Q: question | answer` lines add questions people search for. Give the page a search target in `targets.json` (see `GENOME.md`).
+1. Copy a block in a songs file: `@slug|Title|Author|Year|shelves|key`, then S: (story), O: (origins), B: (behind the song). Optional `Q: question | answer` lines add questions people search for. A song about something that is not a book gets a line `K: movie`, `K: show`, `K: game` or `K: topic` (history, science, a person, an idea). Author is then the director or maker, and stays empty for a topic. Give the page a search target in `targets.json` (see `GENOME.md`).
 2. Add its Spotify details to `src/data/spotify.json`, its YouTube ID to `src/data/youtube.json`, its Apple Music ids to `src/data/apple.json` (keyed by Spotify track; from https://itunes.apple.com/lookup?id=1863788383&entity=song&limit=200), its cover to `src/covers/`, and its key to MATCH in `build.py`.
 3. Run `python3 src/build.py`.
 

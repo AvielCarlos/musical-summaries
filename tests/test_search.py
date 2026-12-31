@@ -8,13 +8,14 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=R)); threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://127.0.0.1:{srv.server_port}'
 OL={'docs':[dict(title='The Goldfinch',author_name=['Donna Tartt'],edition_count=60,readinglog_count=2500),dict(title='Summary of The Goldfinch',author_name=['X'],edition_count=9,readinglog_count=99),dict(title='Goldfinch Songs',author_name=['Nobody'],edition_count=1,readinglog_count=0)]}
 WP={'query':{'pages':[dict(index=i,title=t,description=d) for i,(t,d) in enumerate([('Moon Harbor (film)','2009 film by Ann Example'),('Moon Harbor','Topics referred to by the same term'),('Moon Harbor (soundtrack)','2009 soundtrack album by B'),('Moon Harbor (TV series)','American television series (2012–2014)'),('Moon Harbor (video game)','2016 video game'),('Moon Harbor Jones','American film director (born 1970)'),('Moon Harbor season 2','Season of television series')])][::-1]}}
+TP={'query':{'pages':[dict(index=1,title='Quillon Revolution',description='1789 revolution in Quillonia'),dict(index=2,title='Quillon Revolution (album)',description='2001 studio album by B'),dict(index=3,title='Quillon Revolutionary Calendar',description='Calendar used in Quillonia')]}}
 wp=[];sent=[];fail=[False];down=[False]
 def route(r):
     u=r.request.url
     if u.startswith(U): return r.continue_()
     if 'openlibrary.org/search.json' in u: return r.fulfill(status=503) if down[0] else r.fulfill(json=OL if 'goldfin' in u else {'docs':[]},headers={'access-control-allow-origin':'*'})
     if 'en.wikipedia.org' in u:
-        wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
+        wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else TP if 'quillon' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
     if 'formResponse' in u:
         if fail[0]: return r.abort()
         sent.append(urllib.parse.parse_qs(r.request.post_data)); return r.fulfill(status=200,body='ok')
@@ -46,11 +47,13 @@ with P() as p:
         type_('pride and prejudice'); assert small()==['Pride and Prejudice / TV show, 1995','Pride & Prejudice / Movie, 2005'],small()
         type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016'],small(); shot('wikipedia')
         g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1']
+        type_('the quillon revolution'); assert small()==['Quillon Revolution / Topic, 1789 revolution in Quillonia'],small(); shot('topic')
+        g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['Topic, 1789 revolution in Quillonia']}
         down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); n=len(wp); type_('zzkq blorr'); assert len(wp)==n,'asked Wikipedia again after a refusal'; down[0]=False
         type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
         g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==2 and 'search_close' not in ev,ev
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==3 and 'search_close' not in ev,ev
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")
