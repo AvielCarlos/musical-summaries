@@ -1,0 +1,611 @@
+# Films, shows, games and stage works people can ask for in the search box. Title|year first released|what it is about. A # line starts a kind.
+# Movie
+Inception|2010|thieves enter dreams within dreams to plant an idea, heist, spinning top
+Interstellar|2014|astronauts cross a wormhole to save a dying earth, a father and his daughter, black hole, time
+The Dark Knight|2008|batman faces the joker, chaos in gotham
+Batman Begins|2005|bruce wayne becomes batman, fear and bats
+The Matrix|1999|a hacker learns reality is a simulation, red pill, machines, chosen one
+Titanic|1997|a rich girl and a poor artist fall in love on a sinking ship, iceberg
+Avatar|2009|a marine joins the blue people of a forest moon called pandora
+Star Wars|1977|a farm boy, a princess and a smuggler fight an evil galactic empire, the force, darth vader
+The Empire Strikes Back|1980|luke trains with yoda, darth vader is his father
+Return of the Jedi|1983|the rebels destroy the second death star, ewoks, redemption of vader
+Raiders of the Lost Ark|1981|indiana jones races the nazis for the ark of the covenant, archaeologist, whip
+Back to the Future|1985|a teenager travels back in time in a delorean and must make his parents fall in love
+E.T. the Extra-Terrestrial|1982|a boy befriends a lost alien and helps him get home
+Jaws|1975|a great white shark terrorizes a beach town, police chief, boat
+Close Encounters of the Third Kind|1977|an ordinary man is drawn to a mountain where ufos will land
+Schindler's List|1993|a businessman saves jewish workers from the holocaust
+Saving Private Ryan|1998|soldiers search for one man after d-day
+Forrest Gump|1994|a kind simple man runs through american history, box of chocolates
+The Shawshank Redemption|1994|an innocent banker keeps hope alive in prison and plans his escape
+Pulp Fiction|1994|hitmen, a boxer and a gangster's wife in tangled los angeles crime stories
+Kill Bill|2003|a bride wakes from a coma and takes revenge with a sword
+Django Unchained|2012|a freed slave and a bounty hunter rescue his wife
+Fight Club|1999|an office worker with insomnia starts an underground fight club, soap
+Se7en|1995|two detectives hunt a killer who uses the seven deadly sins
+Goodfellas|1990|the rise and fall of a man in the mafia
+The Godfather|1972|a mafia family, a son who never wanted the business becomes its head
+Scarface|1983|a cuban refugee becomes a drug lord in miami
+Taxi Driver|1976|a lonely veteran drives a cab through new york at night
+Rocky|1976|an unknown boxer from philadelphia gets a shot at the champion
+Raging Bull|1980|a boxer's rage destroys his family
+Casablanca|1942|a bar owner in wartime morocco meets his lost love again, letters of transit
+Citizen Kane|1941|a reporter seeks the meaning of a newspaper tycoon's last word, rosebud
+Singin' in the Rain|1952|hollywood stars struggle as silent films turn to sound
+The Wizard of Oz|1939|dorothy follows the yellow brick road, ruby slippers, tornado
+It's a Wonderful Life|1946|an angel shows a desperate man what his town would be without him, christmas
+Psycho|1960|a woman on the run stops at the bates motel, shower
+Vertigo|1958|a detective afraid of heights becomes obsessed with a woman
+Rear Window|1954|a man with a broken leg thinks his neighbor is a murderer
+North by Northwest|1959|a man mistaken for a spy is chased across america
+2001: A Space Odyssey|1968|a black monolith, a trip to jupiter and a computer named hal
+A Clockwork Orange|1971|a violent teenager is forced to be good
+The Shining|1980|a writer goes mad in an empty snowbound hotel
+Alien|1979|a creature hunts the crew of a spaceship one by one
+Aliens|1986|ripley returns with marines to fight a nest of aliens
+The Terminator|1984|a robot killer is sent back in time to kill the mother of the future leader
+Terminator 2: Judgment Day|1991|a reprogrammed robot protects a boy from a liquid metal killer
+Blade Runner|1982|a detective hunts artificial humans in a rainy future city
+Blade Runner 2049|2017|a replicant detective uncovers a buried secret
+RoboCop|1987|a murdered policeman is rebuilt as a machine
+Die Hard|1988|one policeman against thieves in a tower at christmas
+Lethal Weapon|1987|two mismatched detectives become partners
+Top Gun|1986|navy fighter pilots compete to be the best
+Top Gun: Maverick|2022|an old pilot trains a new generation for an impossible mission
+Mission: Impossible|1996|a framed secret agent hunts the real traitor
+Ghostbusters|1984|scientists start a business catching ghosts in new york
+Beetlejuice|1988|a dead couple hire a rude ghost to scare a family out of their house
+Edward Scissorhands|1990|a gentle man with scissors for hands comes to live in a suburb
+The Nightmare Before Christmas|1993|the king of halloween town tries to take over christmas, jack skellington
+Corpse Bride|2005|a shy groom accidentally marries a dead woman
+Home Alone|1990|a boy left behind at christmas defends his house from burglars
+Elf|2003|a man raised by elves goes to new york to find his father
+Love Actually|2003|ten love stories in london before christmas
+The Breakfast Club|1985|five students spend a saturday in detention
+Ferris Bueller's Day Off|1986|a teenager skips school and explores chicago
+Dirty Dancing|1987|a girl falls for the dance teacher at a summer resort
+Grease|1978|a summer romance between a good girl and a greaser at high school
+Footloose|1984|a teenager fights a small town's ban on dancing
+Flashdance|1983|a welder dreams of becoming a ballet dancer
+Pretty Woman|1990|a businessman hires an escort and falls in love
+When Harry Met Sally|1989|two friends wonder if men and women can only be friends
+Notting Hill|1999|a london bookseller falls in love with a film star
+Clueless|1995|a rich beverly hills teenager plays matchmaker
+Mean Girls|2004|a new girl joins the cruel popular clique at high school
+Legally Blonde|2001|a fashionable blonde goes to harvard law school
+Groundhog Day|1993|a weatherman lives the same day again and again
+The Truman Show|1998|a man discovers his whole life is a television show
+Eternal Sunshine of the Spotless Mind|2004|a couple erase each other from their memories
+Her|2013|a lonely man falls in love with his computer's voice
+Lost in Translation|2003|two lonely americans meet in a tokyo hotel
+Amelie|2001|a shy paris waitress secretly makes other people happy
+La La Land|2016|a jazz pianist and an actress fall in love in los angeles
+Whiplash|2014|a young drummer and his brutal teacher
+The Greatest Showman|2017|p t barnum creates a circus
+Moulin Rouge!|2001|a poor writer loves a dying star of a paris nightclub
+A Star Is Born|2018|a fading musician falls in love with a rising singer
+Bohemian Rhapsody|2018|the story of freddie mercury and queen
+Almost Famous|2000|a teenager tours with a rock band to write about them
+School of Rock|2003|a failed rocker poses as a teacher and forms a band with his class
+Sister Act|1992|a singer hides from the mob in a convent and leads the choir
+Dead Poets Society|1989|a teacher inspires boys with poetry, seize the day
+Good Will Hunting|1997|a janitor who is a genius at mathematics learns to open his heart
+A Beautiful Mind|2001|a brilliant mathematician struggles with schizophrenia
+Rain Man|1988|a selfish man discovers he has an autistic brother
+The Sixth Sense|1999|a boy sees dead people
+Signs|2002|a farmer finds crop circles before an alien invasion
+Memento|2000|a man with no memory hunts his wife's killer with tattoos and photographs
+The Prestige|2006|two rival magicians destroy each other
+The Usual Suspects|1995|a crook tells police about a mysterious crime lord
+The Big Lebowski|1998|a lazy bowler is mistaken for a millionaire, rug
+Fargo|1996|a pregnant police chief investigates a kidnapping gone wrong in the snow
+O Brother, Where Art Thou?|2000|three escaped convicts wander the south and record a hit song
+Gladiator|2000|a betrayed roman general becomes a gladiator and seeks revenge
+Braveheart|1995|a scottish warrior leads a rebellion against england
+Troy|2004|achilles and hector fight over helen
+300|2006|spartans hold a mountain pass against the persian army
+Pirates of the Caribbean: The Curse of the Black Pearl|2003|captain jack sparrow and a cursed skeleton crew
+The Mummy|1999|adventurers wake an ancient egyptian curse
+Spirited Away|2001|a girl works in a bathhouse for spirits to free her parents, who became pigs
+My Neighbor Totoro|1988|two sisters meet a giant furry forest spirit
+Princess Mononoke|1997|a prince is caught between forest gods and an iron town
+Kiki's Delivery Service|1989|a young witch starts a delivery service with her broom
+Your Name|2016|a city boy and a country girl swap bodies
+Akira|1988|a biker's friend gains terrible powers in neo tokyo
+Seven Samurai|1954|poor villagers hire seven samurai to defend them
+Godzilla|1954|a giant monster woken by atomic bombs destroys tokyo
+King Kong|1933|a giant ape is captured and taken to new york
+Crouching Tiger, Hidden Dragon|2000|warriors chase a stolen sword and forbidden love
+Parasite|2019|a poor family slowly moves into a rich family's house
+Pan's Labyrinth|2006|a girl escapes a cruel stepfather into a dark fairy world
+Coco|2017|a boy who loves music visits the land of the dead
+Toy Story|1995|toys come alive when people leave, a cowboy and a space ranger
+Finding Nemo|2003|a clownfish crosses the ocean to find his son
+The Incredibles|2004|a family of retired superheroes returns to action
+Up|2009|an old widower flies his house to south america with balloons
+WALL-E|2008|a lonely robot cleans an abandoned earth and falls in love
+Ratatouille|2007|a rat becomes a great chef in paris
+Inside Out|2015|the emotions inside a girl's head, joy and sadness
+Monsters, Inc.|2001|monsters who scare children for a living find a little girl
+Cars|2006|a race car learns about friendship in a small town
+Soul|2020|a jazz musician dies on the day of his big chance
+Brave|2012|a scottish princess who loves archery turns her mother into a bear
+The Lion King|1994|a lion cub flees after his father's death and returns to be king, simba
+Aladdin|1992|a street thief finds a genie in a lamp and loves a princess
+Beauty and the Beast|1991|a girl who loves books and a prince cursed to be a beast
+The Little Mermaid|1989|a mermaid gives up her voice to live on land
+Mulan|1998|a girl disguises herself as a man to join the chinese army
+Pocahontas|1995|a native american woman and an english settler
+Hercules|1997|a young god raised on earth must become a true hero
+Tarzan|1999|a man raised by gorillas meets other humans
+Lilo & Stitch|2002|a lonely hawaiian girl adopts a wild alien, ohana means family
+Frozen|2013|a queen with ice powers runs away and her sister goes after her, let it go
+Moana|2016|an island girl sails the ocean to return a goddess's heart
+Encanto|2021|a colombian family has magical gifts, except one girl
+Tangled|2010|rapunzel leaves her tower to see the floating lanterns
+Zootopia|2016|a rabbit police officer and a fox solve a case
+Snow White and the Seven Dwarfs|1937|a princess hides from a jealous queen, poisoned apple
+Cinderella|1950|a mistreated girl goes to the ball, glass slipper
+Sleeping Beauty|1959|a princess cursed to sleep, maleficent
+Bambi|1942|a young deer grows up in the forest and loses his mother
+Dumbo|1941|a baby circus elephant learns to fly with his big ears
+Lady and the Tramp|1955|a pampered dog and a stray fall in love over spaghetti
+Fantasia|1940|animated stories set to classical music, sorcerer's apprentice
+Mary Poppins|1964|a magical nanny arrives with an umbrella
+Shrek|2001|an ogre rescues a princess with a talking donkey
+How to Train Your Dragon|2010|a viking boy befriends a dragon
+Kung Fu Panda|2008|a clumsy panda becomes a martial arts hero
+Despicable Me|2010|a villain adopts three girls, minions
+Ice Age|2002|a mammoth, a sloth and a sabertooth return a human baby
+Happy Feet|2006|a penguin who cannot sing can dance
+The Iron Giant|1999|a boy hides a giant robot from the army
+Spider-Man|2002|a student bitten by a spider becomes a hero, great responsibility
+Spider-Man: Into the Spider-Verse|2018|a brooklyn teenager meets spider heroes from other worlds
+Iron Man|2008|a weapons maker builds a suit of armor
+Black Panther|2018|the king of wakanda defends his throne
+The Avengers|2012|superheroes unite to stop loki and an alien army
+Avengers: Endgame|2019|the heroes travel through time to undo the snap of thanos
+Guardians of the Galaxy|2014|misfits in space with a mixtape and a talking raccoon
+Wonder Woman|2017|an amazon princess fights in the first world war
+Superman|1978|a boy from krypton grows up to protect the earth
+Joker|2019|a failed comedian becomes a criminal in gotham
+Deadpool|2016|a joking mercenary who cannot die hunts the man who made him
+Logan|2017|an old wolverine protects a young mutant girl
+Mad Max: Fury Road|2015|a chase across a desert wasteland to free captive women
+Oppenheimer|2023|the physicist who built the atomic bomb
+Barbie|2023|a doll leaves her perfect world for the real one
+Everything Everywhere All at Once|2022|a laundromat owner jumps between universes to save her family
+Get Out|2017|a black man visits his white girlfriend's sinister family
+Knives Out|2019|a detective investigates the death of a rich mystery writer
+The Grand Budapest Hotel|2014|a hotel concierge is framed for murder over a painting
+The Royal Tenenbaums|2001|a family of former child geniuses reunites
+Little Miss Sunshine|2006|a family drives a yellow van to a child beauty pageant
+Juno|2007|a pregnant teenager chooses parents for her baby
+Napoleon Dynamite|2004|an awkward teenager helps his friend run for class president
+Superbad|2007|two friends try to bring alcohol to a party
+Anchorman|2004|a seventies newsreader feels threatened by a woman
+Step Brothers|2008|two grown men who live at home become brothers
+The Hangover|2009|friends search for the missing groom after a wild night in las vegas
+Bridesmaids|2011|a maid of honor falls apart before her friend's wedding
+Monty Python and the Holy Grail|1975|king arthur's silly quest, coconuts, killer rabbit
+Life of Brian|1979|a man is mistaken for the messiah
+Airplane!|1980|a nervous pilot must land a plane, spoof
+Spaceballs|1987|a spoof of space adventures
+Young Frankenstein|1974|the grandson of a mad scientist repeats the experiment, comedy
+Thelma & Louise|1991|two friends run from the law across the desert
+Hidden Figures|2016|black women mathematicians at nasa
+Apollo 13|1995|astronauts struggle to return after an explosion, houston
+Gravity|2013|an astronaut is stranded alone in orbit
+The Social Network|2010|the founding of facebook and the lawsuits
+The Wolf of Wall Street|2013|a corrupt stockbroker's greed
+Catch Me If You Can|2002|a young con man poses as pilot, doctor and lawyer
+Slumdog Millionaire|2008|a boy from the slums of mumbai wins a quiz show
+Moonlight|2016|a boy grows up gay in a rough part of miami
+Brokeback Mountain|2005|two cowboys fall in love in wyoming
+The Notebook|2004|an old man reads a love story to his wife who has lost her memory
+Lawrence of Arabia|1962|a british officer unites arab tribes in the desert
+Ben-Hur|1959|a jewish prince betrayed by a roman friend, chariot race
+Spartacus|1960|a slave leads a rebellion against rome
+The Good, the Bad and the Ugly|1966|three gunmen hunt for buried gold
+Butch Cassidy and the Sundance Kid|1969|two outlaws flee to bolivia
+Some Like It Hot|1959|two musicians hide from gangsters in a women's band
+Roman Holiday|1953|a princess escapes for a day in rome
+Nosferatu|1922|a vampire brings plague to a german town
+Metropolis|1927|workers underground rise up in a future city, robot woman
+Halloween|1978|a masked killer stalks babysitters
+A Nightmare on Elm Street|1984|a burned man kills teenagers in their dreams
+Friday the 13th|1980|a killer at a summer camp
+Scream|1996|a masked killer who loves horror films
+The Goonies|1985|children follow a map to pirate treasure
+Labyrinth|1986|a girl must rescue her baby brother from the goblin king
+The Karate Kid|1984|a bullied teenager learns karate from an old handyman
+Free Willy|1993|a boy frees a captive whale
+Night at the Museum|2006|museum exhibits come alive after dark
+KPop Demon Hunters|2025|a girl group secretly fights demons with music
+# TV show
+Breaking Bad|2008|a chemistry teacher with cancer makes drugs and becomes a crime lord
+Better Call Saul|2015|a small time lawyer slowly becomes a criminal
+The Sopranos|1999|a mob boss sees a therapist
+The Wire|2002|police, dealers, schools and politics in baltimore
+Mad Men|2007|advertising men with secrets in sixties new york
+Friends|1994|six friends share life, love and coffee in new york
+Seinfeld|1989|a comedian and his friends argue about nothing
+The Office|2005|a paper company and its foolish boss, filmed as a documentary
+Parks and Recreation|2009|a cheerful official in a small indiana town
+Brooklyn Nine-Nine|2013|detectives and jokes at a police station
+How I Met Your Mother|2005|a father tells his children how he found love
+The Big Bang Theory|2007|two physicists and the woman next door
+Modern Family|2009|three related families, filmed as a documentary
+Schitt's Creek|2015|a rich family loses everything and moves to a motel in a small town
+Ted Lasso|2020|a kind american coaches an english football team
+The Good Place|2016|a selfish woman wakes in heaven by mistake
+Fleabag|2016|a grieving londoner jokes to the camera, hot priest
+Stranger Things|2016|children face monsters from the upside down, psychic girl, eighties
+The Walking Dead|2010|survivors travel through a world of zombies
+The Last of Us|2023|a smuggler takes an immune girl across a ruined america
+Lost|2004|plane crash survivors on a mysterious island
+The X-Files|1993|two fbi agents investigate aliens and the unexplained
+Twin Peaks|1990|an fbi agent investigates a girl's murder in a strange town
+Doctor Who|1963|a time traveler in a blue police box
+Star Trek|1966|the crew of the enterprise explores strange new worlds, spock and kirk
+Star Trek: The Next Generation|1987|captain picard and a new crew of the enterprise
+Battlestar Galactica|2004|the last humans flee robots and search for earth
+Firefly|2002|a crew of outlaws on a small spaceship, western
+The Mandalorian|2019|a bounty hunter protects a small green child
+Andor|2022|a thief becomes a rebel against the empire
+Black Mirror|2011|dark stories about technology
+The Twilight Zone|1959|strange stories with a twist
+Westworld|2016|robots in a western theme park wake up
+Severance|2022|office workers have their work memories split from their lives
+Squid Game|2021|poor people play deadly children's games for money
+Money Heist|2017|a professor plans the robbery of the spanish mint
+Peaky Blinders|2013|a gang family in birmingham after the first world war
+Downton Abbey|2010|an aristocratic family and their servants
+The Crown|2016|the reign of queen elizabeth
+Sherlock|2010|a modern sherlock holmes in london with watson
+Vikings|2013|a farmer becomes a norse king, ragnar
+Yellowstone|2018|a ranching family fights to keep its land in montana
+Succession|2018|children fight over their father's media empire
+The White Lotus|2021|rich guests and staff at a luxury hotel, murder
+Wednesday|2022|a gloomy girl from the addams family solves murders at school
+Buffy the Vampire Slayer|1997|a high school girl fights vampires
+Supernatural|2005|two brothers hunt demons and ghosts
+Grey's Anatomy|2005|surgeons and their love lives at a seattle hospital
+House|2004|a rude genius doctor solves medical mysteries
+Gilmore Girls|2000|a young mother and her daughter in a small town
+Gossip Girl|2007|an anonymous blogger exposes rich new york teenagers
+Glee|2009|misfits join a high school singing club
+Euphoria|2019|teenagers struggle with drugs, love and identity
+Dexter|2006|a police blood expert is secretly a killer of killers
+The Simpsons|1989|a yellow cartoon family in springfield, homer and bart
+South Park|1997|four rude boys in a colorado town
+Family Guy|1999|a foolish father, a talking dog and an evil baby
+Futurama|1999|a pizza delivery boy wakes in the year 3000
+Rick and Morty|2013|a mad scientist drags his grandson across universes
+SpongeBob SquarePants|1999|a sponge lives in a pineapple under the sea
+Avatar: The Last Airbender|2005|a boy who can control all four elements must end a war
+Adventure Time|2010|a boy and his magical dog in a candy colored land
+Scooby-Doo, Where Are You!|1969|teenagers and a dog unmask ghosts
+Bluey|2018|a family of blue dogs plays games in australia
+Sesame Street|1969|puppets teach children letters and numbers
+Pokémon|1997|a boy catches creatures and travels with pikachu
+Naruto|2002|an orphan ninja with a fox spirit wants to lead his village
+One Piece|1999|a rubber boy and his pirate crew search for treasure
+Attack on Titan|2013|humans behind walls fight giant man eaters
+Death Note|2006|a student finds a notebook that kills anyone named in it
+Dragon Ball Z|1989|martial arts heroes defend earth, goku
+Fullmetal Alchemist: Brotherhood|2009|two brothers seek a stone to restore their bodies
+Cowboy Bebop|1998|bounty hunters with sad pasts travel through space
+Neon Genesis Evangelion|1995|troubled teenagers pilot giant machines against angels
+Demon Slayer|2019|a boy fights demons to cure his sister
+Arcane|2021|two sisters on opposite sides of a divided city
+Chernobyl|2019|the nuclear disaster and the people who paid for it
+Band of Brothers|2001|a company of paratroopers in the second world war
+M*A*S*H|1972|doctors joke through the horror of the korean war
+The Golden Girls|1985|four older women share a house in miami
+The Fresh Prince of Bel-Air|1990|a teenager from philadelphia moves in with rich relatives
+Cheers|1982|the regulars of a boston bar where everybody knows your name
+Bridgerton|2020|the children of a noble london family look for love
+# Game
+The Legend of Zelda|1986|link saves princess zelda and the land of hyrule
+The Legend of Zelda: Ocarina of Time|1998|a boy travels through time with a magic flute to stop ganon
+The Legend of Zelda: Breath of the Wild|2017|a hero wakes after a hundred years to save a ruined kingdom
+Super Mario Bros.|1985|a plumber rescues a princess in the mushroom kingdom
+Minecraft|2011|build anything out of blocks, survive the night, creepers
+The Last of Us (game)|2013|a smuggler takes an immune girl across a ruined america
+Red Dead Redemption 2|2018|an outlaw gang falls apart at the end of the wild west
+Grand Theft Auto V|2013|three criminals plan robberies in los santos
+God of War|2018|a greek god and his son scatter a mother's ashes in the norse world
+The Witcher 3: Wild Hunt|2015|a monster hunter searches for his adopted daughter
+The Elder Scrolls V: Skyrim|2011|a prisoner learns to slay dragons in a snowy land
+Dark Souls|2011|an undead warrior in a dying kingdom
+Elden Ring|2022|an exile seeks the shards of a ring to become lord
+Final Fantasy VII|1997|a mercenary joins rebels to save the planet, cloud and sephiroth
+Chrono Trigger|1995|friends travel through time to stop the end of the world
+Undertale|2015|a child falls into a world of monsters and may spare them
+Portal|2007|a woman escapes tests run by a cruel computer, cake
+Half-Life|1998|a scientist survives an experiment that lets aliens in
+BioShock|2007|a ruined underwater city built on selfish ideals
+Mass Effect|2007|a commander unites the galaxy against ancient machines
+Halo: Combat Evolved|2001|a super soldier fights aliens on a ring shaped world
+Metal Gear Solid|1998|a spy sneaks into an arctic base to stop a nuclear threat
+Resident Evil|1996|police trapped in a mansion full of zombies
+Silent Hill|1999|a father searches for his daughter in a foggy town
+Shadow of the Colossus|2005|a young man kills giants to bring back a girl
+Journey|2012|a robed traveler crosses the desert to a mountain
+Hollow Knight|2017|a small knight explores a ruined kingdom of insects
+Celeste|2018|a young woman climbs a mountain and faces her anxiety
+Hades|2020|the son of the god of the dead fights his way out of the underworld
+Stardew Valley|2016|leave the city and restore your grandfather's farm
+Animal Crossing|2001|a quiet life in a village of animals
+Baldur's Gate 3|2023|companions seek a cure for the parasites in their heads
+Cyberpunk 2077|2020|a mercenary shares their head with a dead rock star
+Assassin's Creed|2007|a man relives the life of an ancestor assassin
+Tomb Raider|1996|lara croft hunts ancient treasure
+Five Nights at Freddy's|2014|a night guard survives haunted animal robots
+Among Us|2018|find the impostor on the spaceship
+Tetris|1985|falling blocks must fit together
+Pac-Man|1980|a yellow circle eats dots and runs from ghosts
+Dungeons & Dragons|1974|friends tell a fantasy adventure with dice
+# Musical
+Hamilton|2015|an immigrant founding father writes his way up, duel with burr
+The Phantom of the Opera (musical)|1986|a masked genius under the paris opera loves a young singer
+Les Misérables (musical)|1980|a freed convict, a relentless policeman and a revolution in paris
+Wicked|2003|the untold friendship of the witches of oz
+Cats|1981|cats gather to choose who will be reborn
+Rent|1996|poor young artists in new york live with aids
+Chicago|1975|two murderesses compete for fame in the jazz age
+Cabaret|1966|a nightclub singer in berlin as the nazis rise
+West Side Story|1957|romeo and juliet among new york street gangs
+The Sound of Music|1959|a young nun becomes governess to seven singing children in austria
+Fiddler on the Roof|1964|a jewish milkman and his daughters face change in old russia
+My Fair Lady|1956|a professor teaches a flower seller to speak like a lady
+Oklahoma!|1943|a cowboy and a farmhand both want the same girl
+Annie|1977|an orphan girl in the depression is taken in by a rich man
+Sweeney Todd|1979|a barber takes murderous revenge, meat pies
+Into the Woods|1987|fairy tale characters get their wishes and regret them
+Little Shop of Horrors|1982|a flower shop boy feeds a plant that eats people
+Jesus Christ Superstar|1971|the last days of jesus told by judas, rock opera
+Joseph and the Amazing Technicolor Dreamcoat|1968|a dreamer sold by his brothers
+Evita|1978|a poor actress becomes the first lady of argentina
+Miss Saigon|1989|a vietnamese woman and an american soldier are parted by war
+Mamma Mia!|1999|a bride invites three men who may be her father, abba songs
+Dear Evan Hansen|2015|an anxious teenager's lie makes him popular
+The Book of Mormon|2011|two missionaries are sent to uganda
+Hadestown|2016|orpheus goes to the underworld for eurydice
+Come from Away|2013|a newfoundland town shelters stranded passengers after september 11
+Hairspray|2002|a big girl wants to dance on television and end segregation
+Six|2017|the six wives of henry the eighth sing as a pop group
+Waitress|2015|a waitress in an unhappy marriage bakes pies
+# Play
+Death of a Salesman|1949|an aging salesman's american dream collapses
+A Streetcar Named Desire|1947|a fragile woman moves in with her sister and brutal husband
+The Glass Menagerie|1944|a shy girl with glass animals, a mother and a restless brother
+Cat on a Hot Tin Roof|1955|a rich southern family lies to each other
+The Crucible|1953|the salem witch trials
+Waiting for Godot|1953|two tramps wait for someone who never comes
+A Raisin in the Sun|1959|a black family in chicago wants to buy a house
+Our Town|1938|love and death in a small american town
+Who's Afraid of Virginia Woolf?|1962|a bitter couple play cruel games with young guests
+An Inspector Calls|1945|an inspector questions a rich family about a girl's death
+Arsenic and Old Lace|1941|two sweet old aunts poison lonely men
+12 Angry Men|1954|one juror doubts that a boy is guilty
+# Opera
+Carmen|1875|a soldier is destroyed by his love for a free spirited woman, seville
+La bohème|1896|poor artists in paris and a seamstress who is dying
+The Magic Flute|1791|a prince must rescue the daughter of the queen of the night
+Madama Butterfly|1904|a japanese bride waits for an american officer
+The Barber of Seville|1816|a clever barber helps a count win a girl
+Aida|1871|an enslaved ethiopian princess loves an egyptian general
+Don Giovanni|1787|a seducer is dragged to hell by a statue
+# Ballet
+Swan Lake|1877|a prince loves a princess turned into a swan
+Giselle|1841|a betrayed girl dies and protects her lover from ghosts
+# Fairy tale
+Little Red Riding Hood|1697|a girl meets a wolf on the way to her grandmother
+Hansel and Gretel|1812|two children lost in the forest find a witch's gingerbread house
+Rumpelstiltskin|1812|a little man spins straw into gold and wants a baby
+Jack and the Beanstalk|1734|a boy climbs magic beans to a giant's castle
+Goldilocks and the Three Bears|1837|a girl tries the porridge and beds of three bears
+The Ugly Duckling|1843|a mocked bird grows into a swan
+The Snow Queen|1844|a girl travels north to save a boy with ice in his heart
+The Emperor's New Clothes|1837|a vain ruler walks naked and only a child says so
+The Pied Piper of Hamelin|1284|a piper leads the rats, then the children, out of town
+# Movie
+The Great Gatsby|1974|
+The Great Gatsby|2013|
+The Handmaid's Tale|1990|
+Animal Farm|1954|
+Diary of a Wimpy Kid|2010|
+Rebecca|1940|
+Rebecca|2020|
+Watership Down|1978|
+The Kite Runner|2007|
+Charlotte's Web|1973|
+Charlotte's Web|2006|
+Oliver Twist|1948|
+Oliver Twist|2005|
+Gone with the Wind|1939|
+The Muppet Christmas Carol|1992|
+A Christmas Carol|1938|
+A Christmas Carol|2009|
+Gulliver's Travels|2010|
+The Chronicles of Narnia: The Lion, the Witch and the Wardrobe|2005|
+One Flew Over the Cuckoo's Nest|1975|
+Pride & Prejudice|2005|
+Miracle on 34th Street|1947|
+Miracle on 34th Street|1994|
+How the Grinch Stole Christmas|2000|
+Christmas with the Kranks|2004|
+The Polar Express|2004|
+Harry Potter and the Sorcerer's Stone|2001|
+Harry Potter and the Chamber of Secrets|2002|
+Harry Potter and the Prisoner of Azkaban|2004|
+Harry Potter and the Goblet of Fire|2005|
+Harry Potter and the Order of the Phoenix|2007|
+Harry Potter and the Half-Blood Prince|2009|
+Harry Potter and the Deathly Hallows|2010|
+The Hobbit: An Unexpected Journey|2012|
+1984 (Nineteen Eighty-Four)|1984|
+All the King's Men|1949|
+All the King's Men|2006|
+Midnight's Children|2012|
+Coraline|2009|
+The Little Prince|2015|
+Alice in Wonderland|1951|
+Alice in Wonderland|2010|
+Twilight|2008|
+Dracula|1931|
+Bram Stoker's Dracula|1992|
+Frankenstein|1931|
+Frankenstein|2025|
+To Kill a Mockingbird|1962|
+The Lord of the Rings: The Fellowship of the Ring|2001|
+The Lord of the Rings: The Two Towers|2002|
+The Lord of the Rings: The Return of the King|2003|
+Jurassic Park|1993|
+Dune|1984|
+Dune|2021|
+Dune: Part Two|2024|
+Little Women|1994|
+Little Women|2019|
+Emma|2020|
+Sense and Sensibility|1995|
+Wuthering Heights|1939|
+Jane Eyre|2011|
+Romeo + Juliet|1996|
+Hamlet|1996|
+The Hunger Games|2012|
+The Hunger Games: Catching Fire|2013|
+Holes|2003|
+Matilda|1996|
+Les Misérables|2012|
+The Phantom of the Opera|2004|
+The Color Purple|1985|
+Life of Pi|2012|
+The Martian|2015|
+The Lion King|2019|
+Aladdin|2019|
+Beauty and the Beast|2017|
+The Little Mermaid|2023|
+Mulan|2020|
+Cinderella|2015|
+Pinocchio|1940|
+Peter Pan|1953|
+The Jungle Book|1967|
+The Jungle Book|2016|
+Willy Wonka & the Chocolate Factory|1971|
+Charlie and the Chocolate Factory|2005|
+Wicked|2024|
+West Side Story|1961|
+West Side Story|2021|
+The Sound of Music|1965|
+Chicago|2002|
+Cabaret|1972|
+Fiddler on the Roof|1971|
+My Fair Lady|1964|
+Annie|1982|
+Rent|2005|
+Hairspray|1988|
+Hairspray|2007|
+Mamma Mia!|2008|
+Sweeney Todd: The Demon Barber of Fleet Street|2007|
+Into the Woods|2014|
+Little Shop of Horrors|1986|
+Evita|1996|
+A Streetcar Named Desire|1951|
+12 Angry Men|1957|
+The Crucible|1996|
+Westworld|1973|
+M*A*S*H|1970|
+The Addams Family|1991|
+Pet Sematary|1989|
+Carrie|1976|
+It|2017|
+Misery|1990|
+The Green Mile|1999|
+Lord of the Flies|1990|
+Of Mice and Men|1992|
+The Outsiders|1983|
+The Hobbit|1977|
+Super Mario Bros.|1993|
+The Super Mario Bros. Movie|2023|
+A Minecraft Movie|2025|
+Resident Evil|2002|
+Gone Girl|2014|
+The Silence of the Lambs|1991|
+The Da Vinci Code|2006|
+Howl's Moving Castle|2004|
+Fahrenheit 451|1966|
+V for Vendetta|2005|
+Watchmen|2009|
+No Country for Old Men|2007|
+The Fault in Our Stars|2014|
+Crazy Rich Asians|2018|
+Brave New World|1998|
+# TV show
+The Handmaid's Tale|2017|
+Watership Down|2018|
+Pride and Prejudice|1995|
+Outlander|2014|
+Agatha Christie's Poirot|1989|
+How the Grinch Stole Christmas!|1966|
+Game of Thrones|2011|
+The Lord of the Rings: The Rings of Power|2022|
+Frank Herbert's Dune|2000|
+Emma|2009|
+Percy Jackson and the Olympians|2023|
+The Witcher|2019|
+Good Omens|2019|
+Fargo|2014|
+The Addams Family|1964|
+Watchmen|2019|
+Brave New World|2020|
+The Karate Kid: Cobra Kai|2018|
+Big Little Lies|2017|
+Normal People|2020|
+# Musical
+The Great Gatsby|2023|
+Oliver!|1960|
+How the Grinch Stole Christmas!|1994|
+Charlie and the Chocolate Factory|2013|
+Matilda the Musical|2010|
+The Color Purple|2005|
+The Lion King|1997|
+Aladdin|2011|
+Beauty and the Beast|1994|
+The Little Mermaid|2007|
+Frozen|2017|
+Titanic|1997|
+Shrek the Musical|2008|
+Mary Poppins|2004|
+Moulin Rouge!|2018|
+Beetlejuice|2018|
+Mean Girls|2017|
+Legally Blonde|2007|
+Back to the Future|2020|
+Grease|1971|
+Heathers|2010|
+The Addams Family|2009|
+Little Women|2005|
+Percy Jackson: The Lightning Thief|2014|
+The Notebook|2022|
+The Outsiders|2023|
+# Play
+One Flew Over the Cuckoo's Nest|1963|
+The Kite Runner|2007|
+To Kill a Mockingbird|2018|
+Harry Potter and the Cursed Child|2016|
+Peter Pan|1904|
+# Opera
+The Handmaid's Tale|2000|
+Faust|1859|
+# Ballet
+The Nutcracker|1892|
+Cinderella|1945|
+Romeo and Juliet|1938|
+The Sleeping Beauty|1890|
+# Game
+Hogwarts Legacy|2023|
+Dune II|1992|

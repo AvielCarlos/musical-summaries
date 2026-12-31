@@ -1,6 +1,6 @@
 /* Finds books by what they are about. Loaded the first time someone types in the search box; how it works: src/README.md */
 {
-const STOP=new Set('a an the of to in on at and or is are was were it its he she his her him they them their who that this with for from as by be s i my me you your about book books story novel song where when what which one'.split(' '));
+const STOP=new Set('a an the of to in on at and or is are was were it its he she his her him they them their who that this with for from as by be s i my me you your about book books story novel song where when what which one movie film films movies tv show'.split(' '));
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2019']/g,'');
 const words=s=>plain(s).split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w));
 const N=48;let vec,ids,docs,idf;
