@@ -71,11 +71,15 @@ with P() as p:
         n=len(sent); g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.locator('.bar .gen').click(); g.wait_for_timeout(700); assert len(sent)==n and g.locator('.req').nth(2).text_content()=='Request +1','Back must not send'
         g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.keyboard.press('Escape'); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Norvanian Church'],'entry.1542540809':['Religion of Norvania']} and len(sent)==n
         g.locator('.find,.seek').first.click(); assert g.locator('#q').is_visible() and not g.locator('.step').is_visible()
+        # closing halfway through the shift counts the request once and leaves the page as it was
+        n=len(sent); type_('moon harbor'); g.locator('.req:enabled').first.click(); g.wait_for_timeout(150); g.keyboard.press('Escape'); g.wait_for_timeout(900); assert len(sent)==n+1 and not g.locator('.dust,.fly,.shift,.away').count() and g.locator('main').evaluate('e=>getComputedStyle(e).opacity')=='1'; sent.pop()
+        # less motion: a plain switch
+        g.emulate_media(reduced_motion='reduce'); g.locator('.find,.seek').first.click(); type_('moon harbor'); g.locator('.req:enabled').first.click(); assert g.locator('.step').is_visible() and not g.locator('.dust,.fly').count(); g.locator('.bar .gen').click(); assert g.locator('.hits').is_visible(); g.emulate_media(reduced_motion='no-preference')
         down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); n=len(wp); type_('zzkq blorr'); assert len(wp)==n,'asked Wikipedia again after a refusal'; down[0]=False
         type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(700); g.locator('.send').click(); g.wait_for_timeout(300); assert g.locator('.send').text_content()=='Try again'; fail[0]=False
         g.locator('.send').click(); g.wait_for_timeout(1000); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==6 and 'search_close' not in ev,ev
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==7 and 'search_close' not in ev,ev
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")

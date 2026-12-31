@@ -154,7 +154,8 @@ const VIEWS = {
   above:  { y: TOP, d: 12, pitch: 1.5, yaw: 4.6, roll: 0, x: 0, b: .1, s: .1, r: 1.35, f: .1, up: 0 },
   side:   { y: TOP, d: 11, pitch: .62, yaw: 5.2, roll: 0, x: .5, b: .1, s: .35, r: 1.2, f: .1, up: 0, q: .6 },
   all:    { y: 6, d: 27, pitch: .14, yaw: 5.9, roll: 0, x: .5, b: .9, s: .85, r: .9, f: .5, up: 0 },
-  rest:   { y: .3, d: 14.5, pitch: .72, yaw: 6.7, roll: 0, x: 0, b: .55, s: .35, r: .2, f: .7, up: 0 } };
+  rest:   { y: .3, d: 14.5, pitch: .72, yaw: 6.7, roll: 0, x: 0, b: .55, s: .35, r: .2, f: .7, up: 0 },
+  style:  { y: 12.1, d: 9.5, pitch: .5, yaw: 8.2, roll: .1, x: .3, b: .1, s: 1, r: 1.5, f: .1, up: .25, ty: 11.6, td: 9 } };   // choosing a music style: up at the record, where the notes arrive
 for (const v of Object.values(VIEWS)) { v.ty ??= v.y; v.td ??= v.d; v.q ??= 1; }   // ty, td: the same for tall screens, q: how much of the light stays there, behind the words
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), paint = () => rgb(document.body.dataset.hue || '#57b9ff');
 let page, sections, dimAll;
@@ -164,7 +165,11 @@ const lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 let marks = [];
 /* tall sections hold their view until near their end */
 const measure = () => { marks = sections.map(s => { const r = s.el.getBoundingClientRect(), t = r.top + scrollY, h = innerHeight / 2; return r.height > innerHeight ? [t + h, t + r.height - h] : [t + r.height / 2, t + r.height / 2]; }); };
+/* the search asks for a view of its own while a style is chosen. The flight there hurries everything along: the staff winds, the record spins, the stars stream */
+let held = null, rush = 0;
+addEventListener('fieldview', e => { const v = VIEWS[e.detail] || null; if (!v === !held) return; held = v; if (!calm.matches && !paused) rush = 1; kick(); });
 function target() {
+  if (held) return { ...held, h: page };
   const y = scrollY + innerHeight / 2; let i = 0;
   if (!marks.length) return { ...VIEWS.rest, h: page };
   while (i < marks.length - 1 && y > marks[i + 1][0]) i++;
@@ -226,10 +231,10 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   const goal = target(); if (!goal) return;
   if (!cur) cur = goal;
-  const k = calm.matches ? 1 : 1 - Math.exp(-dt * 5.5); let move = 0;
+  const k = calm.matches ? 1 : 1 - Math.exp(-dt * (rush > .02 ? 2.6 : 5.5)); let move = 0;
   for (const key in goal) if (Array.isArray(goal[key])) cur[key] = cur[key].map((v, i) => lerp(v, goal[key][i], k));
     else { move += Math.abs(goal[key] - cur[key]); cur[key] = lerp(cur[key], goal[key], k); }
-  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); clock += dt; play = lerp(play, document.body.classList.contains('docked') ? 1 : 0, k * .3); }
+  if (!paused) { px = lerp(px, mx, k * .4); py = lerp(py, my, k * .4); rush *= Math.exp(-dt * 1.5); clock += dt * (1 + 9 * rush); play = lerp(play, document.body.classList.contains('docked') ? 1 : 0, k * .3); }
   draw();
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002) kick();
