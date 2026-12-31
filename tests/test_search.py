@@ -16,6 +16,7 @@ wp=[];sent=[];fail=[False];down=[False]
 def route(r):
     u=r.request.url
     if u.startswith(U): return r.continue_()
+    if 'openlibrary.org/search.json' in u and 'norvania' in u: return  # never answers
     if 'openlibrary.org/search.json' in u: return r.fulfill(status=503) if down[0] else r.fulfill(json=OL if 'goldfin' in u else {'docs':[]},headers={'access-control-allow-origin':'*'})
     if 'en.wikipedia.org' in u:
         wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else TP if 'quillon' in u else CP if 'norvania' in u else FT if 'gsrsearch=brindle' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
@@ -53,7 +54,7 @@ with P() as p:
         g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1','Request +1']
         type_('the quillon revolution'); assert small()==['Quillon Revolution / 1789 revolution in Quillonia'],small(); shot('topic')
         g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['1789 revolution in Quillonia']}
-        type_('norvania'); assert small()==['Norvania / Country in Norland','Norvania Day / Public holiday in Norvania','Norvanian Church / Religion of Norvania'],small()
+        type_('norvania'); g.wait_for_timeout(600); assert small()==['Norvania / Country in Norland','Norvania Day / Public holiday in Norvania','Norvanian Church / Religion of Norvania'],small()
         type_('tangle hour'); assert small()==['The Tangle Hour / Podcast, Pat Example'],small()
         type_('brindle fight'); assert small()==['Quarrel over Brindles / Political debate','brindle fight / Ask for a song about this.'],small()
         gen=lambda:g.eval_on_selector_all('.gen','e=>e.map(x=>x.textContent)')
@@ -69,5 +70,5 @@ with P() as p:
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")
-        print(vw,'OK'); c.close()
+        print(vw,'OK'); g.unroute_all(behavior='ignoreErrors'); c.close()
     assert not er,er; print('OK')
