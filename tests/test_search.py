@@ -9,13 +9,17 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,director
 OL={'docs':[dict(title='The Goldfinch',author_name=['Donna Tartt'],edition_count=60,readinglog_count=2500),dict(title='Summary of The Goldfinch',author_name=['X'],edition_count=9,readinglog_count=99),dict(title='Goldfinch Songs',author_name=['Nobody'],edition_count=1,readinglog_count=0)]}
 WP={'query':{'pages':[dict(index=i,title=t,description=d) for i,(t,d) in enumerate([('Moon Harbor (film)','2009 film by Ann Example'),('Moon Harbor','Topics referred to by the same term'),('Moon Harbor (soundtrack)','2009 soundtrack album by B'),('Moon Harbor (TV series)','American television series (2012–2014)'),('Moon Harbor (video game)','2016 video game'),('Moon Harbor Jones','American film director (born 1970)'),('Moon Harbor season 2','Season of television series')])][::-1]}}
 TP={'query':{'pages':[dict(index=1,title='Quillon Revolution',description='1789 revolution in Quillonia'),dict(index=2,title='Quillon Revolution (album)',description='2001 studio album by B'),dict(index=3,title='Quillon Revolutionary Calendar',description='Calendar used in Quillonia')]}}
+CP={'query':{'pages':[dict(index=1,title='Norvania',description='country in Norland'),dict(index=2,title='Norvania Day',description='Public holiday in Norvania'),dict(index=3,title='Norvania in 1990'),dict(index=4,title='Norvanian Church',description='Religion of Norvania'),dict(index=5,title='List of Norvania things',description='Things')]}}
+FT={'query':{'pages':[dict(index=1,title='Quarrel over Brindles',description='Political debate')]}}
+AP={'results':[dict(collectionName='The Tangle Hour',artistName='Pat Example',trackCount=300),dict(collectionName='Tangle Hour Fans',artistName='X',trackCount=3)]}
 wp=[];sent=[];fail=[False];down=[False]
 def route(r):
     u=r.request.url
     if u.startswith(U): return r.continue_()
     if 'openlibrary.org/search.json' in u: return r.fulfill(status=503) if down[0] else r.fulfill(json=OL if 'goldfin' in u else {'docs':[]},headers={'access-control-allow-origin':'*'})
     if 'en.wikipedia.org' in u:
-        wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else TP if 'quillon' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
+        wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else TP if 'quillon' in u else CP if 'norvania' in u else FT if 'gsrsearch=brindle' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
+    if 'itunes.apple.com/search' in u: return r.fulfill(status=403) if down[0] else r.fulfill(json=AP if 'tangle' in u else {'results':[]},headers={'access-control-allow-origin':'*'})
     if 'formResponse' in u:
         if fail[0]: return r.abort()
         sent.append(urllib.parse.parse_qs(r.request.post_data)); return r.fulfill(status=200,body='ok')
@@ -45,15 +49,23 @@ with P() as p:
         type_('jurassic park'); assert songs()[0]=='Jurassic Park' and small()==['Jurassic Park / Movie, 1993'],(songs(),small())
         type_('dune'); assert small()[:4]==['Dune / Book, Frank Herbert','Dune / Movie, 1984','Dune / Movie, 2021','Dune: Part Two / Movie, 2024'],small(); shot('dune')
         type_('pride and prejudice'); assert small()==['Pride and Prejudice / TV show, 1995','Pride & Prejudice / Movie, 2005'],small()
-        type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016'],small(); shot('wikipedia')
-        g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1']
-        type_('the quillon revolution'); assert small()==['Quillon Revolution / Topic, 1789 revolution in Quillonia'],small(); shot('topic')
-        g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['Topic, 1789 revolution in Quillonia']}
+        type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016','Moon Harbor Jones / American film director (born 1970)'],small(); shot('wikipedia')
+        g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1','Request +1']
+        type_('the quillon revolution'); assert small()==['Quillon Revolution / 1789 revolution in Quillonia'],small(); shot('topic')
+        g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['1789 revolution in Quillonia']}
+        type_('norvania'); assert small()==['Norvania / Country in Norland','Norvania Day / Public holiday in Norvania','Norvanian Church / Religion of Norvania'],small()
+        type_('tangle hour'); assert small()==['The Tangle Hour / Podcast, Pat Example'],small()
+        type_('brindle fight'); assert small()==['Quarrel over Brindles / Political debate','brindle fight / Ask for a song about this.'],small()
+        gen=lambda:g.eval_on_selector_all('.gen','e=>e.map(x=>x.textContent)')
+        type_('norvania'); assert 'Jazz' in gen(); g.locator('#genre').press_sequentially('heavy'); assert gen()==['Heavy metal'],gen(); g.locator('.gen').first.click(); assert g.input_value('#genre')=='Heavy metal' and not gen(); shot('genre')
+        g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Norvania'],'entry.1542540809':['Country in Norland; Style: Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content()
+        g.fill('#genre','whale polka opera'); assert not gen(); g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()['entry.1542540809']==['Public holiday in Norvania; Style: whale polka opera']
+        assert 'whale polka' not in g.evaluate('JSON.stringify(dataLayer.map(x=>[...x]))'); g.fill('#genre','')
         down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); n=len(wp); type_('zzkq blorr'); assert len(wp)==n,'asked Wikipedia again after a refusal'; down[0]=False
         type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
         g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==3 and 'search_close' not in ev,ev
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==5 and 'search_close' not in ev,ev
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")
