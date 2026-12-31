@@ -28,12 +28,17 @@ def route(r):
 with P() as p:
     b=p.chromium.launch(); er=[]
     for vw,vh in((1280,900),(390,844)):
+        if os.environ.get("WIDTH",str(vw))!=str(vw): continue  # WIDTH=390 checks one size, so the two can run side by side
         sent.clear(); c=b.new_context(viewport={'width':vw,'height':vh}); g=c.new_page(); g.on('pageerror',lambda e:er.append(str(e))); g.route('**/*',route)
         g.goto(U+'/',wait_until='domcontentloaded'); g.wait_for_timeout(500)
         g.locator('.find,.seek').first.click()
         def type_(q): g.fill('#q',''); g.locator('#q').press_sequentially(q,delay=15); g.wait_for_timeout(1050)
         songs=lambda:g.eval_on_selector_all('.hits a strong','e=>e.map(x=>x.textContent)'); asks=lambda:g.eval_on_selector_all('.ask strong','e=>e.map(x=>x.textContent)')
         small=lambda:g.eval_on_selector_all('.ask','e=>e.map(x=>x.querySelector("strong").textContent+" / "+x.querySelector("small").textContent)')
+        def ask(i,style=None):
+            g.locator('.req').nth(i).click(); g.wait_for_selector('.step:not([hidden])'); g.wait_for_timeout(100)
+            if style is not None: g.fill('#genre',style)
+            g.locator('.send').click(); g.wait_for_selector('.step',state='hidden'); g.wait_for_timeout(150)
         def shot(n):
             if SHOT: g.screenshot(path=f'{SHOT}/{n}-{vw}.png')
         assert len(songs())==6 and not asks()
@@ -51,22 +56,26 @@ with P() as p:
         type_('dune'); assert small()[:4]==['Dune / Book, Frank Herbert','Dune / Movie, 1984','Dune / Movie, 2021','Dune: Part Two / Movie, 2024'],small(); shot('dune')
         type_('pride and prejudice'); assert small()==['Pride and Prejudice / TV show, 1995','Pride & Prejudice / Movie, 2005'],small()
         type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016','Moon Harbor Jones / American film director (born 1970)'],small(); shot('wikipedia')
-        g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1','Request +1']
+        ask(1); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1','Request +1']
         type_('the quillon revolution'); assert small()==['Quillon Revolution / 1789 revolution in Quillonia'],small(); shot('topic')
-        g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['1789 revolution in Quillonia']}
+        ask(0); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['1789 revolution in Quillonia']}
         type_('norvania'); g.wait_for_timeout(600); assert small()==['Norvania / Country in Norland','Norvania Day / Public holiday in Norvania','Norvanian Church / Religion of Norvania'],small()
         type_('tangle hour'); assert small()==['The Tangle Hour / Podcast, Pat Example'],small()
         type_('brindle fight'); assert small()==['Quarrel over Brindles / Political debate','brindle fight / Ask for a song about this.'],small()
-        gen=lambda:g.eval_on_selector_all('.gen','e=>e.map(x=>x.textContent)')
-        type_('norvania'); assert 'Jazz' in gen(); g.locator('#genre').press_sequentially('heavy'); assert gen()==['Heavy metal'],gen(); g.locator('.gen').first.click(); assert g.input_value('#genre')=='Heavy metal' and not gen(); shot('genre')
-        g.locator('.req').first.click(); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Norvania'],'entry.1542540809':['Country in Norland; Style: Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content()
-        g.fill('#genre','whale polka opera'); assert not gen(); g.locator('.req').nth(1).click(); g.wait_for_timeout(300); assert sent.pop()['entry.1542540809']==['Public holiday in Norvania; Style: whale polka opera']
-        assert 'whale polka' not in g.evaluate('JSON.stringify(dataLayer.map(x=>[...x]))'); g.fill('#genre','')
+        gen=lambda:g.eval_on_selector_all('.ideas .gen','e=>e.map(x=>x.textContent)')
+        type_('norvania'); g.locator('.req').first.click(); g.wait_for_timeout(700); assert g.locator('.dust').count()==1; g.wait_for_timeout(1800); assert g.locator('.step h2').text_content()=='Norvania' and not g.locator('.hits').is_visible() and 'Jazz' in gen() and not g.locator('.dust').count(); shot('style')
+        g.locator('#genre').press_sequentially('heavy'); assert gen()==['Heavy metal'],gen(); g.locator('.ideas .gen').first.click(); assert g.input_value('#genre')=='Heavy metal' and g.locator('.send').text_content()=='Send it as Heavy metal'
+        g.locator('.send').click(); g.wait_for_timeout(1500); assert sent.pop()=={'entry.1314775222':['Norvania'],'entry.1542540809':['Country in Norland; Style: Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content() and g.locator('.hits').is_visible() and g.locator('.req').first.text_content()=='Requested'; shot('thanks')
+        ask(1,'whale polka opera'); assert sent.pop()['entry.1542540809']==['Public holiday in Norvania; Style: whale polka opera']
+        assert 'whale polka' not in g.evaluate('JSON.stringify(dataLayer.map(x=>[...x]))')
+        n=len(sent); g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.locator('.bar .gen').click(); g.wait_for_timeout(700); assert len(sent)==n and g.locator('.req').nth(2).text_content()=='Request +1','Back must not send'
+        g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.keyboard.press('Escape'); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Norvanian Church'],'entry.1542540809':['Religion of Norvania']} and len(sent)==n
+        g.locator('.find,.seek').first.click(); assert g.locator('#q').is_visible() and not g.locator('.step').is_visible()
         down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); n=len(wp); type_('zzkq blorr'); assert len(wp)==n,'asked Wikipedia again after a refusal'; down[0]=False
-        type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.text_content()=='Try again'; fail[0]=False
-        g.locator('.req').first.click(); g.wait_for_timeout(300); assert g.locator('.req').first.is_disabled(); shot('requested')
+        type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(700); g.locator('.send').click(); g.wait_for_timeout(300); assert g.locator('.send').text_content()=='Try again'; fail[0]=False
+        g.locator('.send').click(); g.wait_for_timeout(1000); assert g.locator('.req').first.is_disabled(); shot('requested')
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==5 and 'search_close' not in ev,ev
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==6 and 'search_close' not in ev,ev
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")

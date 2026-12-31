@@ -12,7 +12,7 @@ const SITES=[[/(^|\.)spotify\.com$/,'spotify'],[/(^|\.)youtube\.com$|^youtu\.be$
 document.addEventListener('click',e=>{const x=e.target.closest('a,button');if(!x)return;
   const place=x.closest('.dock')?'player':x.closest('dialog')?'search':x.closest('header')?'top':x.closest('footer')?'footer':x.closest('.shelf')?'bookshelf':'page';
   const art=$('article[data-song]'),dk=place==='player'&&$('.dock p')?.textContent,song=x.dataset.slug||dk||art?.dataset.song||'none',d={place,song};
-  if(x.matches('.req,.gen'))return;if(x.tagName==='BUTTON'){const n=x.matches('.find,.seek')?'search_open':x.closest('.chips')?'filter_tap':x.closest('.dock')?'player_close':x.closest('dialog')?'search_close':'button_tap';send(n,d);return}
+  if(x.matches('.req,.gen,.send'))return;if(x.tagName==='BUTTON'){const n=x.matches('.find,.seek')?'search_open':x.closest('.chips')?'filter_tap':x.closest('.dock')?'player_close':x.closest('dialog')?'search_close':'button_tap';send(n,d);return}
   if(x.dataset.track&&!e.metaKey&&!e.ctrlKey){send('song_preview',d);return}
   if(x.protocol==='mailto:'){send('email_tap',d);return}
   if(x.hasAttribute('download')||/\.zip$/.test(x.pathname)){send('press_download',{...d,file:x.pathname.split('/').pop()});return}
@@ -101,25 +101,56 @@ let mine;try{mine=new Set(JSON.parse(localStorage.getItem('ms-requests')||'[]'))
 const say=$('.said'),qq=q;
 /* the music they would like: search the list or make one up. One choice for whatever they ask for next. It goes in the form's second answer, so the form stays as it is */
 const GENRES="Pop,Rock,Hip hop,Country,Jazz,Heavy metal,Folk,Musical theatre,Classical,Electronic,Reggae,Gospel,Blues,Soul,R&B,Funk,Disco,Punk,Pop punk,Indie rock,Indie folk,Indie pop,Alternative rock,Classic rock,Hard rock,Glam rock,Progressive rock,Psychedelic rock,Soft rock,Southern rock,Surf rock,Folk rock,Garage rock,Grunge,Emo,Shoegaze,Post-rock,Rockabilly,Rock and roll,Doo-wop,Barbershop,A cappella,Death metal,Black metal,Symphonic metal,Power metal,Thrash metal,Nu metal,Industrial,Hardcore,Ska,Dub,Dancehall,Reggaeton,Salsa,Bachata,Cumbia,Merengue,Tango,Bossa nova,Samba,Mariachi,Ranchera,Corrido,Flamenco,Latin pop,Afrobeats,Afrobeat,Amapiano,Highlife,Rap,Trap,Drill,Boom bap,Lo-fi hip hop,Spoken word,House,Deep house,Techno,Trance,Dubstep,Drum and bass,Ambient,Synthwave,Synth-pop,New wave,Hyperpop,Chiptune,Trip hop,EDM,Eurodance,K-pop,J-pop,City pop,Anime theme,Bollywood,Bhangra,Qawwali,Raga,Arabic pop,Klezmer,Celtic,Irish folk,Scottish pipes,Sea shanty,Bluegrass,Americana,Honky-tonk,Outlaw country,Country pop,Zydeco,Cajun,Swing,Big band,Bebop,Smooth jazz,Ragtime,Dixieland,Cabaret,Torch song,Opera,Baroque,Romantic piano,Orchestral,Film score,Choral,Gregorian chant,Medieval ballad,Madrigal,Waltz,Polka,March,Lullaby,Children's song,Nursery rhyme,Christmas carol,Hymn,Worship,Spiritual,Throat singing,Yodelling,Singer-songwriter,Acoustic,Power ballad,Dream pop,Gothic folk,Dark cabaret,Steampunk,Comedy song".split(',');
-const style=el('div','genre'),pick=el('input'),ideas=el('div','ideas');pick.id='genre';pick.type='text';pick.maxLength=60;pick.autocomplete='off';pick.placeholder='Search, or make one up';
-{const l=el('label','','Music style (if you like)');l.htmlFor='genre';style.append(l,pick,ideas);
-  const suggest=()=>{const w=plain(pick.value).split(/[^a-z0-9]+/).filter(Boolean),fit=GENRES.filter(g=>{const t=' '+plain(g).replace(/[^a-z0-9]+/g,' ');return w.every(x=>t.includes(' '+x))});
-    const chosen=GENRES.some(g=>plain(g)===plain(pick.value.trim()));
-    ideas.replaceChildren(...(chosen?[]:fit.slice(0,6)).map(g=>{const b=el('button','gen',g);b.type='button';b.addEventListener('click',()=>{pick.value=g;suggest()});return b}));
-    if(w.length&&!fit.length)ideas.append(el('small','','Your own style. We like it.'))};
-  pick.addEventListener('input',suggest);suggest()}
-const genreCap=t=>{const li=el('li','cap',t);li.append(style);return li};
 const vote=b=>key(b.t)+(b.kind?'|'+b.a:'');
-const request=async(b,item,typed)=>{const{t,a}=item,g=pick.value.trim().replace(/\s+/g,' ');b.disabled=true;b.textContent='Sending';
-  try{await fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':t,'entry.1542540809':[a,g&&'Style: '+g].filter(Boolean).join('; ')})});
-    mine.add(vote(item));try{localStorage.setItem('ms-requests',JSON.stringify([...mine].slice(-300)))}catch{}
-    b.textContent='Requested';b.classList.add('got');say.textContent='Thank you. '+t+' has your vote'+(g?', in the style of '+g:'')+'.';send('book_request',{place:'search',book:typed?'typed in':t,kind:typed?'typed in':item.kind||'Book',genre:!g?'any':GENRES.find(x=>plain(x)===plain(g))||'their own'})}
-  catch{b.disabled=false;b.textContent='Try again';say.textContent='That did not send. Please check your connection and try again.'}};
+const post=(item,g)=>fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':item.t,'entry.1542540809':[item.a,g&&'Style: '+g].filter(Boolean).join('; ')})});
+const counted=(item,typed,g)=>{mine.add(vote(item));try{localStorage.setItem('ms-requests',JSON.stringify([...mine].slice(-300)))}catch{}
+  send('book_request',{place:'search',book:typed?'typed in':item.t,kind:typed?'typed in':item.kind||'Book',genre:!g?'any':GENRES.find(x=>plain(x)===plain(g))||'their own'})};
+/* the second step: what was asked for dissolves into a search for its music style */
+const step=el('div','step'),pick=el('input'),ideas=el('div','ideas'),goal=el('h2'),what=el('p','what'),go=el('button','send');let asked=null;
+const style=()=>pick.value.trim().replace(/\s+/g,' ');
+{const bar=el('div','bar'),back=el('button','gen','Back'),shut=el('button','','Close'),l=el('label','','What should it sound like?');
+  for(const b of [back,shut,go])b.type='button';goal.tabIndex=-1;l.htmlFor=pick.id='genre';pick.type='text';pick.maxLength=60;pick.autocomplete='off';pick.placeholder='Search styles, or make one up';
+  bar.append(back,shut);step.append(bar,goal,what,l,pick,ideas,go,el('p','note','If you close this now, we still count your request.'));step.hidden=true;dlg.append(step);
+  const suggest=()=>{const w=plain(pick.value).split(/[^a-z0-9]+/).filter(Boolean),fit=GENRES.filter(g=>{const t=' '+plain(g).replace(/[^a-z0-9]+/g,' ');return w.every(x=>t.includes(' '+x))});
+    const chosen=GENRES.some(g=>plain(g)===plain(style()));
+    ideas.replaceChildren(...(chosen?[]:fit.slice(0,12)).map(g=>{const b=el('button','gen',g);b.type='button';b.addEventListener('click',()=>{pick.value=g;suggest();go.focus()});return b}));
+    if(w.length&&!fit.length)ideas.append(el('small','','Your own style. We like it.'));
+    go.textContent=style()?'Send it as '+style():'Send it in any style'};
+  pick.addEventListener('input',suggest);pick.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go.click()}});
+  step.fresh=()=>{pick.value='';go.disabled=false;suggest()};
+  back.addEventListener('click',()=>{asked=null;say.textContent='';flow(false)});shut.addEventListener('click',()=>dlg.close());
+  go.addEventListener('click',async()=>{if(!asked||go.disabled)return;const it=asked,g=style();asked=null;go.disabled=true;go.textContent='Sending';
+    try{await post(it.item,g);counted(it.item,it.typed,g);say.textContent='Thank you. '+it.item.t+' has your vote'+(g?', in the style of '+g:'')+'.';if(dlg.open)flow(false)}
+    catch{asked=it;go.disabled=false;go.textContent='Try again';say.textContent='That did not send. Please check your connection and try again.'}});
+  /* they already tapped Request, so leaving without a style still counts */
+  const leave=()=>{if(!asked)return;const it=asked,g=style();asked=null;post(it.item,g).then(()=>counted(it.item,it.typed,g),()=>{})};
+  dlg.addEventListener('close',leave);addEventListener('pagehide',leave)}
+/* one panel turns to dust, which drifts over and settles as the next one. from: the row that was tapped */
+const parts=on=>on?[...step.children]:[dlg.querySelector('form'),...hits.children];
+const boxes=list=>{const d=dlg.getBoundingClientRect();return list.flatMap(e=>[...e.querySelectorAll('strong,small,button,input,label,img')].concat(e.matches('h2,p,label,input,button')?[e]:[])).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>d.top&&r.top<d.bottom)};
+const dust=(from,to)=>{if(!from.length||!to.length)return;const c=el('canvas','dust'),r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*r;c.height=H*r;dlg.append(c);const x=c.getContext('2d');x.scale(r,r);x.globalCompositeOperation='lighter';
+  const at=b=>{const i=b[Math.random()*b.length|0];return[i.left+Math.random()*i.width,i.top+Math.random()*i.height]},HUES=['#ff4a4e','#ff8a3c','#ffd050','#3fe39a','#57b9ff','#8285ff','#d08fff'];
+  const P=Array.from({length:W<600?260:420},()=>{const a=at(from),b=at(to),s=(Math.random()-.5)*220;return{a,b,m:[(a[0]+b[0])/2+s,(a[1]+b[1])/2-60-Math.random()*110],w:Math.random()*.28-.06,z:.7+Math.random()*1.7,h:HUES[Math.random()*7|0]}}),t0=performance.now();
+  const draw=()=>{const t=(performance.now()-t0)/1150;if(t>=1||!c.isConnected){c.remove();return}x.clearRect(0,0,W,H);
+    for(const p of P){let u=(t-p.w)/.72;if(u<=0||u>=1)continue;const o=Math.sin(Math.PI*u);u=u*u*(3-2*u);const v=1-u;x.globalAlpha=o*.85;x.fillStyle=p.h;x.beginPath();x.arc(v*v*p.a[0]+2*v*u*p.m[0]+u*u*p.b[0],v*v*p.a[1]+2*v*u*p.m[1]+u*u*p.b[1],p.z,0,7);x.fill()}
+    requestAnimationFrame(draw)};draw()};
+let turn=0;
+const flow=async(on,row)=>{const n=++turn,still=matchMedia('(prefers-reduced-motion:reduce)').matches||!dlg.animate,h1=dlg.offsetHeight,old=parts(!on),a=boxes(old),tag=row?.querySelector('strong')?.getBoundingClientRect();
+  const swap=()=>{dlg.classList.toggle('styling',on);step.hidden=!on;if(!on)show();dlg.scrollTop=0};
+  const settle=()=>{if(matchMedia('(pointer:fine)').matches)(on?pick:q).focus({preventScroll:true});else(on?goal:dlg.querySelector('form button')).focus({preventScroll:true})};
+  if(still){swap();settle();return}
+  const gone=old.map((e,i)=>e.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(9px)',transform:`translateY(${-6-i*2}px) scale(.985)`}],{duration:260,delay:Math.min(i*18,90),easing:'ease-in',fill:'both'}));
+  await new Promise(r=>setTimeout(r,300));gone.forEach(x=>x.cancel());if(n!==turn||!dlg.open)return;
+  swap();const now=parts(on),b=boxes(now),h2=dlg.offsetHeight;dust(a,b);
+  if(Math.abs(h1-h2)>4)dlg.animate([{height:h1+'px'},{height:h2+'px'}],{duration:620,easing:'cubic-bezier(.3,.7,.2,1)'});
+  now.forEach((e,i)=>{if(e===goal&&tag){const g=e.getBoundingClientRect();e.animate([{opacity:0,transform:`translate(${tag.left-g.left}px,${tag.top-g.top}px) scale(.6)`,transformOrigin:'0 0'},{opacity:1,transform:'none',transformOrigin:'0 0'}],{duration:640,easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'});return}
+    e.animate([{opacity:0,filter:'blur(10px)',transform:'translateY(12px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:520,delay:Math.min(180+i*55,560),easing:'ease-out',fill:'backwards'})});settle()};
+const restyle=(item,typed,row)=>{if(asked)return;asked={item,typed};say.textContent='';step.fresh();goal.textContent=item.t;if(typed)goal.dataset.clarityMask='true';else delete goal.dataset.clarityMask;what.textContent=item.kind?item.a:item.a?'Book, '+item.a:'';flow(true,row)};
 const songRow=s=>{const li=el('li'),a=el('a'),t=el('span');a.href=base+s.u;t.append(el('strong','',s.t),el('small','',s.a+(s.i?'':', coming next')));
   if(s.i){const i=new Image(48,48);i.src=window.IMG?.[s.s]||base+'img/'+s.s+'-320.webp';i.alt='';a.append(i)}else{const i=el('i');i.style.background=s.c;a.append(i)}a.append(t);li.append(a);return li};
 const askRow=(b,typed)=>{const li=el('li','ask'),t=el('span'),x=el('button','req'),had=mine.has(vote(b));t.append(el('strong','',b.t),el('small','',b.kind?b.a:b.a?'Book, '+b.a:'Ask for a song about this.'));if(typed)t.dataset.clarityMask='true';
   x.type='button';x.textContent=had?'Requested':'Request +1';if(had){x.disabled=true;x.classList.add('got')}x.setAttribute('aria-label',(had?'Requested: ':'Request a song of ')+b.t+(b.kind?', '+b.a:''));
-  x.addEventListener('click',()=>{x.removeAttribute('aria-label');request(x,b,typed)});li.append(t,x);return li};
+  x.addEventListener('click',()=>restyle(b,typed,li));li.append(t,x);return li};
 const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slice(0,6).map(songRow));return}
   const w=plain(v).split(/\s+/).filter(Boolean),direct=find(v),names=direct.filter(s=>w.every(x=>s.h.includes(x)));
   const near=M&&v.length>2?M.search(v):[],top=near[0]?.r||0,good=near.filter(x=>x.r>=.5&&x.r>=top*.75).map(x=>x.x);
@@ -131,11 +162,11 @@ const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slic
   const famous=new Set([...wanted,...screen].map(b=>key(b.t))),rankOf=b=>b.kind==='Topic'?(famous.has(key(b.t))?3:0):b.kind?2:1;
   const at=new Map();byName.forEach(b=>{const k=key(b.t);if(!at.has(k))at.set(k,at.size)});byName.sort((a,b)=>exact(a)-exact(b)||at.get(key(a.t))-at.get(key(b.t))||rankOf(a)-rankOf(b)||(a.year||0)-(b.year||0));
   const got=new Set(),books=[...byName,...(byName.some(b=>!exact(b))||top<.6&&mix.some(b=>b.loose)?[]:good.filter(x=>!x.song)),...mix.filter(b=>b.loose)].filter(b=>{const n=vote(b);return !(DONE.has(key(b.t))&&(!b.kind||!byName.includes(b)))&&!got.has(n)&&got.add(n)}).slice(0,12);
-  const out=list.map(songRow);if(books.length)out.push(genreCap(books.every(b=>DONE.has(key(b.t)))?'Want another version as a song?':'Not a song yet. Which should we do next?',true),...books.map(b=>askRow(b)));
+  const out=list.map(songRow);if(books.length)out.push(el('li','cap',books.every(b=>DONE.has(key(b.t)))?'Want another version as a song?':'Not a song yet. Which should we do next?'),...books.map(b=>askRow(b)));
   const known=!n||DONE.has(n)||books.some(b=>key(b.t)===n);
-  if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(busy)out.push(el('li','cap','Looking for it'));else{if(!books.length)out.push(genreCap(list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}}
-  const typing=document.activeElement===pick;hits.replaceChildren(...out);if(typing&&pick.isConnected)pick.focus()};
-const open=()=>{show();dlg.showModal();q.focus();q.select()};
+  if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(busy)out.push(el('li','cap','Looking for it'));else{if(!books.length)out.push(el('li','cap',list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}}
+  hits.replaceChildren(...out)};
+const open=()=>{if(dlg.open)return;turn++;dlg.classList.remove('styling');step.hidden=true;show();dlg.showModal();q.focus();q.select()};
 document.addEventListener('click',e=>{if(e.target.closest('.find,.seek'))open()});q.addEventListener('input',()=>{say.textContent='';if(q.value.trim().length>1)wake();lookup(q.value);show()});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('a',hits)?.click()}});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
