@@ -74,9 +74,10 @@ const podcasts=async(w,signal)=>{const said=w.includes('podcast'),t=w.filter(x=>
   return(await r.json()).results.filter(p=>p.collectionName&&p.collectionName.length<90&&p.collectionExplicitness!=='explicitOnly'&&!/\b(porn\w*|erotic\w*|sex stories)\b/i.test(p.collectionName))
     .map(p=>({t:p.collectionName,a:'Podcast, '+p.artistName,kind:'Podcast',year:'',k:'',h:plain(p.collectionName),x:'podcast',n:p.trackCount||0}))
     .filter(b=>b.n>=5&&key(b.t)===key(t.join(' '))||b.n>=50&&holds(b,t)&&(said||t.length>1)).slice(0,said?4:1)};
+const found=h=>[h.books||[],[...(h.wiki||[]),...(h.pods||[]).filter(x=>!(h.wiki||[]).some(y=>y.kind==='Podcast'&&key(y.t)===key(x.t)))]];
 const seen=new Map();let wait,ask;
 const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-9]+/).filter(Boolean);net=[];wiki=[];busy=false;if(w.join('').length<3)return;
-  const k=w.join(' ');if(seen.has(k)){[net,wiki]=seen.get(k);return}
+  const k=w.join(' ');const had=seen.get(k);if(had){[net,wiki]=found(had);if(had.books&&had.wiki&&had.pods)return}
   busy=true;
   wait=setTimeout(async()=>{const c=ask=new AbortController(),out=setTimeout(()=>c.abort(),8000);
     const books=async()=>{const s=k+(/\s$/.test(q)||w.at(-1).length<3?'':'*');
@@ -87,8 +88,13 @@ const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-
         .filter(d=>{const n=key(d.t);return n&&!got.has(n)&&got.add(n)})};
     /* Wikipedia limits how often a visitor may ask: no long descriptions, and a minute's rest when it says no */
     const others=async()=>{if(w.length>8)return[];return titles(k,w,c.signal)};
-    const [a,b,p]=await Promise.allSettled([books(),others(),podcasts(w,c.signal)]);clearTimeout(out);if(c!==ask||q!==qq.value)return;
-    net=a.value||[];wiki=[...(b.value||[]),...(p.value||[]).filter(x=>!(b.value||[]).some(y=>y.kind==='Podcast'&&key(y.t)===key(x.t)))];busy=false;if(a.value&&b.value&&p.value)seen.set(k,[net,wiki]);show()},600)};
+    /* one slow source must not hold up the others: wait a moment for all three, then show what is in and add the rest as it comes */
+    const has=seen.get(k)||{};seen.set(k,has);let early=true;
+    const fill=()=>{if(c===ask&&q===qq.value){[net,wiki]=found(has);show()}};
+    const get=(n,f)=>has[n]?0:f().then(v=>{has[n]=v;if(!early)fill()},()=>{});
+    const all=Promise.all([get('books',books),get('wiki',others),get('pods',()=>podcasts(w,c.signal))]);
+    await Promise.race([all,new Promise(r=>setTimeout(r,700))]);early=false;fill();
+    await all;clearTimeout(out);if(c===ask&&q===qq.value){busy=false;show()}},600)};
 /* requests go to our own Google Form: the title and the author (or the kind and year, such as "Movie, 2010"), nothing about the visitor */
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLScXG2yyDqIXTF3T9vPbBC7EfGYJ3V61TxOiGBnRUW-2zIvXxA/formResponse';
 let mine;try{mine=new Set(JSON.parse(localStorage.getItem('ms-requests')||'[]'))}catch{mine=new Set()}
