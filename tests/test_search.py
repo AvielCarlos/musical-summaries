@@ -63,7 +63,7 @@ with P() as p:
         type_('tangle hour'); assert small()==['The Tangle Hour / Podcast, Pat Example'],small()
         type_('brindle fight'); assert small()==['Quarrel over Brindles / Political debate','brindle fight / Ask for a song about this.'],small()
         gen=lambda:g.eval_on_selector_all('.ideas .gen','e=>e.map(x=>x.textContent)')
-        type_('norvania'); g.locator('.req').first.click(); g.wait_for_timeout(700); assert g.locator('.dust').count()==1; g.wait_for_timeout(3200); assert g.locator('.step h2').text_content()=='Norvania' and not g.locator('.hits').is_visible() and 'Jazz' in gen() and not g.locator('.dust').count(); shot('style')
+        type_('norvania'); g.locator('.req').first.click(); g.wait_for_timeout(700); assert g.locator('.dust').count()==1; g.wait_for_timeout(3200); assert g.locator('.step h2').text_content()=='Norvania' and not g.locator('.hits').is_visible() and 'Jazz' in gen() and not g.locator('.dust').count() and g.locator('.scene').evaluate('e=>getComputedStyle(e).opacity')=='1'; shot('style')
         g.locator('#genre').press_sequentially('heavy'); assert gen()==['Heavy metal'],gen(); g.locator('.ideas .gen').first.click(); assert g.input_value('#genre')=='Heavy metal' and g.locator('.send').text_content()=='Send it as Heavy metal'
         g.locator('.send').click(); g.wait_for_timeout(1500); assert sent.pop()=={'entry.1314775222':['Norvania'],'entry.1542540809':['Country in Norland; Style: Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content() and g.locator('.hits').is_visible() and g.locator('.req').first.text_content()=='Requested'; shot('thanks')
         ask(1,'whale polka opera'); assert sent.pop()['entry.1542540809']==['Public holiday in Norvania; Style: whale polka opera']
@@ -81,7 +81,10 @@ with P() as p:
         assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
         ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==7 and 'search_close' not in ev,ev
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
+        scene=g.evaluate("sessionStorage.getItem('ms-scene')"); assert scene in('galaxy','nursery','lights'),scene
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False
+        # one scene for the whole visit, another for the next
+        src=g.evaluate("sessionStorage.getItem('ms-scene')"); assert src==scene; g.evaluate('sessionStorage.clear()'); down[0]=False; g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); assert g.evaluate("sessionStorage.getItem('ms-scene')")!=scene; g.locator('.find,.seek').first.click(); type_('dune')
         assert g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.evaluate("(()=>{const d=document.querySelector('dialog.search');return d.scrollWidth<=d.clientWidth})()")
         print(vw,'OK'); g.unroute_all(behavior='ignoreErrors'); c.close()
     assert not er,er; print('OK')

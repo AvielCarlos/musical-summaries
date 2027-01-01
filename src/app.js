@@ -125,29 +125,39 @@ const style=()=>pick.value.trim().replace(/\s+/g,' ');
   /* they already tapped Request, so leaving without a style still counts */
   const leave=()=>{if(!asked)return;const it=asked,g=style();asked=null;post(it.item,g).then(()=>counted(it.item,it.typed,g),()=>{})};
   dlg.addEventListener('close',leave);addEventListener('pagehide',leave)}
-/* the shift, as atdao.org moves between its views: the page falls away, the camera in field.js flies up the staff to the record,
-   and the words come apart into stars that gather as a galaxy and settle as the next panel (galaxy.js). The title that was tapped stays in view throughout */
-const SHIFT=2900,parts=on=>on?[...step.children]:[dlg.querySelector('form'),say,...hits.children];
-const sky=v=>dispatchEvent(new CustomEvent('fieldview',{detail:v}));
-let asks=0;const galaxy=()=>{if(asks++||calm())return;const s=document.createElement('script');s.src=base+'galaxy.js'+(document.querySelector('script[src*="app.js"]')?.src.match(/\?.*/)?.[0]||'');document.head.append(s)};
+/* the shift to the music style: the page gives way to a scene, and the words come apart into its stars and settle as the next panel (stars.js).
+   The title that was tapped stays in view throughout. Avi, 1 Jan 2027: a random one of the three scenes for each visit, here never the same twice in a row */
+const SHIFT=3400,parts=on=>on?[...step.children]:[dlg.querySelector('form'),say,...hits.children];
+const SCENE=(()=>{const all=['galaxy','nursery','lights'];try{const now=sessionStorage.getItem('ms-scene');if(all.includes(now))return now;const last=localStorage.getItem('ms-scene'),left=all.filter(x=>x!==last),x=left[Math.random()*left.length|0];sessionStorage.setItem('ms-scene',x);localStorage.setItem('ms-scene',x);return x}catch{return all[Math.random()*3|0]}})();
+let scene,still='';
+const stage=()=>{if(scene)return;const v=(document.querySelector('script[src*="app.js"]')?.src.match(/\?.*/)||[''])[0],f=base+'scenes/'+SCENE+(innerWidth>innerHeight?'-wide':'');still=`url("${f}.jpg${v}")`;
+  scene=el('video','scene');scene.muted=true;scene.playsInline=true;scene.tabIndex=-1;scene.setAttribute('aria-hidden','true');document.body.append(scene);
+  if(calm()||navigator.connection?.saveData){scene.style.backgroundImage=still;return}
+  scene.preload='auto';scene.src=f+'.mp4'+v;const s=document.createElement('script');s.src=base+'stars.js'+v;document.head.append(s)};
+/* the film plays once and rests on its last frame. Where it can't start in time, a still of that frame stands in */
+const curtain=on=>{document.body.classList.toggle('away',on);dispatchEvent(new CustomEvent('fieldhold',{detail:on}));if(!on){scene?.pause();return}stage();if(!scene.src)return;
+  const stop=()=>{if(scene.currentTime>.05)return;scene.style.backgroundImage=still;scene.removeAttribute('src');scene.load()};scene.currentTime=0;scene.play().catch(e=>{if(e.name!=='AbortError')stop()});setTimeout(()=>{if(document.body.classList.contains('away'))stop()},900)};
+/* stars and title travel in a layer of their own above the dialog, whose frosted glass would otherwise drag them along */
+const veil=el('div','veil');if(veil.showPopover){veil.popover='manual';document.body.append(veil)}else{dlg.append(veil);dlg.classList.add('plain')}
+const lift=()=>{try{veil.hidePopover()}catch{}try{veil.showPopover()}catch{}},drop=()=>{veil.replaceChildren();try{veil.hidePopover()}catch{}};
 let turn=0;
 const calm=()=>{try{if(localStorage.getItem('motion')==='off')return true}catch{}return !dlg.animate||matchMedia('(prefers-reduced-motion:reduce)').matches};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const flow=async(on,row)=>{const n=++turn,old=parts(!on),tag=row?.querySelector('strong')?.getBoundingClientRect(),top=dlg.scrollTop;
   const side=v=>{dlg.classList.toggle('styling',v);step.hidden=!v};
   const settle=()=>{if(matchMedia('(pointer:fine)').matches)(on?pick:q).focus({preventScroll:true});else(on?goal:dlg.querySelector('form button')).focus({preventScroll:true})};
-  if(!on)show();side(on);dlg.scrollTop=0;sky(on?'style':null);if(calm()){settle();return}
-  const now=parts(on),G=window.galaxy,b=G?.sample(tag?now.filter(e=>e!==goal):now),end=on&&tag?goal.getBoundingClientRect():null;side(!on);dlg.scrollTop=top;
-  const fly=tag&&el('span','fly',goal.textContent);if(fly){if(goal.dataset.clarityMask)fly.dataset.clarityMask='true';fly.style.cssText=`left:${end.left}px;top:${end.top}px;width:${end.width}px`;dlg.append(fly);row.querySelector('strong').style.visibility='hidden';
+  if(!on)show();side(on);dlg.scrollTop=0;if(calm()){curtain(on);settle();return}
+  const now=parts(on),G=window.stars,b=G?.sample(tag?now.filter(e=>e!==goal):now),end=on&&tag?goal.getBoundingClientRect():null;side(!on);dlg.scrollTop=top;
+  const fly=tag&&el('span','fly',goal.textContent);if(fly){if(goal.dataset.clarityMask)fly.dataset.clarityMask='true';fly.style.cssText=`left:${end.left}px;top:${end.top}px;width:${end.width}px`;veil.append(fly);row.querySelector('strong').style.visibility='hidden';
     const s=.42;fly.animate([{transform:`translate(${tag.left-end.left}px,${tag.top-end.top}px) scale(${s})`,easing:'cubic-bezier(.4,0,.3,1)'},{transform:'translate(0,0) scale(1)'}],{duration:SHIFT*.6,fill:'both'})}
-  dlg.classList.add('shift');document.body.classList.add('away');G?.run(dlg,G.sample(old),b,SHIFT);
+  dlg.classList.add('shift');if(on)curtain(true);lift();G?.run(veil,G.sample(old),b,SHIFT,SCENE);
   const gone=(on?old:old.filter(e=>e.isConnected)).map((e,i)=>e.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(8px)',transform:`translateY(${-10-i*3}px) scale(1.06)`}],{duration:320,delay:Math.min(i*22,120),easing:'ease-in',fill:'both'}));
   await pause(450);gone.forEach(x=>x.cancel());if(n!==turn||!dlg.open){fly?.remove();return}
   side(on);dlg.scrollTop=0;settle();
   now.forEach((e,i)=>{if(fly&&e===goal)return;e.animate([{opacity:0,filter:'blur(12px)',transform:'translateY(16px) scale(.97)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:620,delay:SHIFT*.68-450+Math.min(i*60,340),easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})});
-  if(fly)goal.style.visibility='hidden';await pause(SHIFT*.6-450);if(n===turn){dlg.classList.remove('shift');if(!on)document.body.classList.remove('away')}
-  await pause(SHIFT*.12);goal.style.visibility='';fly?.remove()};
-const land=()=>{turn++;dlg.classList.remove('shift','styling');document.body.classList.remove('away');dlg.querySelectorAll('.dust,.fly').forEach(e=>e.remove());goal.style.visibility='';sky(null)};
+  if(fly)goal.style.visibility='hidden';await pause(SHIFT*.6-450);if(n===turn){dlg.classList.remove('shift');if(!on)curtain(false)}
+  await pause(SHIFT*.12);goal.style.visibility='';fly?.remove();await pause(SHIFT*.3);if(n===turn)drop()};
+const land=()=>{turn++;dlg.classList.remove('shift','styling');curtain(false);drop();goal.style.visibility=''};
 dlg.addEventListener('close',land);
 const restyle=(item,typed,row)=>{if(asked)return;asked={item,typed};say.textContent='';step.fresh();goal.textContent=item.t;if(typed)goal.dataset.clarityMask='true';else delete goal.dataset.clarityMask;what.textContent=item.kind?item.a:item.a?'Book, '+item.a:'';flow(true,row)};
 const songRow=s=>{const li=el('li'),a=el('a'),t=el('span');a.href=base+s.u;t.append(el('strong','',s.t),el('small','',s.a+(s.i?'':', coming next')));
@@ -170,7 +180,7 @@ const show=()=>{const v=q.value.trim();if(!v){hits.replaceChildren(...index.slic
   const known=!n||DONE.has(n)||books.some(b=>key(b.t)===n);
   if(!known&&v.length>2&&!names.length&&!byName.length&&!(list.length&&top>=.6)&&!(books.length&&top>=.6)){if(busy)out.push(el('li','cap','Looking for it'));else{if(!books.length)out.push(el('li','cap',list.length?'Looking for something else?':'No song of that yet.'));out.push(askRow({t:v.replace(/\s+/g,' ').slice(0,100)},true))}}
   hits.replaceChildren(...out)};
-const open=()=>{if(dlg.open)return;land();step.hidden=true;show();dlg.showModal();galaxy();q.focus();q.select()};
+const open=()=>{if(dlg.open)return;land();step.hidden=true;show();dlg.showModal();stage();q.focus();q.select()};
 document.addEventListener('click',e=>{if(e.target.closest('.find,.seek'))open()});q.addEventListener('input',()=>{say.textContent='';if(q.value.trim().length>1)wake();lookup(q.value);show()});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('a',hits)?.click()}});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
