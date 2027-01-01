@@ -23,6 +23,11 @@ The site shares its look with atdao.org (Avi, 31 Dec 2026): night background, Ma
 2. Add its Spotify details to `src/data/spotify.json`, its YouTube ID to `src/data/youtube.json`, its Apple Music ids to `src/data/apple.json` (keyed by Spotify track; from https://itunes.apple.com/lookup?id=1863788383&entity=song&limit=200), its cover to `src/covers/`, and its key to MATCH in `build.py`.
 3. Run `python3 src/build.py`.
 
+## Daily game, next song and engagement
+- `src/data/game.txt` holds the daily "Guess the story" game: one line per song with three clues. Add a line at the END for every new song, and never use a word from its title.
+- The player at the bottom goes on to the next song by itself. `NEXT` in `build.py` picks it: one ring through every released song, each followed by the closest one.
+- What we measure, the starting numbers and how the site keeps improving: `ENGAGEMENT.md`. Test after a build: `python3 tests/test_stay.py`.
+
 ## Play counts
 Copy each song's last 365 days from distrokid.com/stats (Spotify, Apple Music, YouTube, TikTok) into a text file and run `python3 src/set_plays.py rows.txt YYYY-MM-DD`, then build. Full steps: `src/PLAYS.md`. The home page badge shows the total for all songs, and only the top three songs show their own count (`PLAYS_TOP` in `build.py`). The same totals set the "Most played" order.
 

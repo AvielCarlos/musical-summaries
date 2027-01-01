@@ -20,6 +20,7 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 
 ## Counting taps
 `src/site.json` holds the Google Analytics and Microsoft Clarity IDs. `send()` in `app.js` sends each tap to both under one name: `song_preview`, `song_open`, `book_pulled`, `shelf_open`, `filter_tap`, `search_open`, `search_pick`, `search_close`, `menu_tap`, `press_open`, `press_download`, `email_tap`, `player_close`, `short_play`, and one per site: `spotify_tap`, `youtube_tap`, `apple_tap`, `itunes_tap`, `tiktok_tap`, `instagram_tap`, `facebook_tap`, `linktree_tap`, `deezer_tap`, `tidal_tap`, `musicbrainz_tap`, `aventi_tap`, `other_site_tap`. `place` says where on the page. Search words are never sent.
+For staying and coming back (1 Jan 2027): `song_listen` (`value` is seconds played, `finished` yes or no), `song_next` (`how` is auto or tap), `game_start`, `game_done` (`value` is clues used, `won` yes or no), `game_share`, `game_more`, and `real_visit`, sent at the first touch, key or scroll, because link checkers open pages but never move.
 
 ## Shorts on song pages
 `src/data/shorts.json` maps a released song's page to its best Short, and `src/shorts/<slug>.webp` is the 540x960 still. Choose by YouTube views (70 or more), one per song. Leave out Shorts with an editing app's logo or someone else's characters or artwork. The rule is the same for every wording group.
