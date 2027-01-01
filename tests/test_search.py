@@ -1,4 +1,4 @@
-"""Checks the search box in a real browser: meaning search, book requests and failures. Nothing leaves this machine: Open Library, Wikipedia and the form are faked.
+"""Checks the search box in a real browser: meaning search, book requests and failures. Nothing leaves this machine: Open Library, Wikipedia and our request service are faked.
 Run after a build: python3 tests/test_search.py [folder with screenshots]"""
 import sys,os,json,threading,http.server,functools,urllib.parse
 from playwright.sync_api import sync_playwright as P
@@ -21,9 +21,9 @@ def route(r):
     if 'en.wikipedia.org' in u:
         wp.append(u); return r.fulfill(status=429) if down[0] else r.fulfill(json=WP if 'moon%20harb' in u else TP if 'quillon' in u else CP if 'norvania' in u else FT if 'gsrsearch=brindle' in u else {'batchcomplete':True},headers={'access-control-allow-origin':'*'})
     if 'itunes.apple.com/search' in u: return r.fulfill(status=403) if down[0] else r.fulfill(json=AP if 'tangle' in u else {'results':[]},headers={'access-control-allow-origin':'*'})
-    if 'formResponse' in u:
-        if fail[0]: return r.abort()
-        sent.append(urllib.parse.parse_qs(r.request.post_data)); return r.fulfill(status=200,body='ok')
+    if u.endswith('/api/requests'):
+        if fail[0]: return r.fulfill(status=500,headers={'access-control-allow-origin':'*'})
+        sent.append(urllib.parse.parse_qs(r.request.post_data)); return r.fulfill(status=201,json={'saved':True},headers={'access-control-allow-origin':'*'})
     r.abort()
 with P() as p:
     b=p.chromium.launch(); er=[]
@@ -56,20 +56,21 @@ with P() as p:
         type_('dune'); assert small()[:4]==['Dune / Book, Frank Herbert','Dune / Movie, 1984','Dune / Movie, 2021','Dune: Part Two / Movie, 2024'],small(); shot('dune')
         type_('pride and prejudice'); assert small()==['Pride and Prejudice / TV show, 1995','Pride & Prejudice / Movie, 2005'],small()
         type_('moon harbor'); assert small()==['Moon Harbor / Movie, 2009','Moon Harbor / TV show, 2012','Moon Harbor / Game, 2016','Moon Harbor Jones / American film director (born 1970)'],small(); shot('wikipedia')
-        ask(1); assert sent.pop()=={'entry.1314775222':['Moon Harbor'],'entry.1542540809':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1','Request +1']
+        ask(1); assert sent.pop()=={'title':['Moon Harbor'],'about':['TV show, 2012']}; type_('moon harbor'); assert [x.text_content() for x in g.locator('.req').all()]==['Request +1','Requested','Request +1','Request +1']
         type_('the quillon revolution'); assert small()==['Quillon Revolution / 1789 revolution in Quillonia'],small(); shot('topic')
-        ask(0); assert sent.pop()=={'entry.1314775222':['Quillon Revolution'],'entry.1542540809':['1789 revolution in Quillonia']}
+        ask(0); assert sent.pop()=={'title':['Quillon Revolution'],'about':['1789 revolution in Quillonia']}
         type_('norvania'); g.wait_for_timeout(600); assert small()==['Norvania / Country in Norland','Norvania Day / Public holiday in Norvania','Norvanian Church / Religion of Norvania'],small()
         type_('tangle hour'); assert small()==['The Tangle Hour / Podcast, Pat Example'],small()
         type_('brindle fight'); assert small()==['Quarrel over Brindles / Political debate','brindle fight / Ask for a song about this.'],small()
+        ask(1); assert sent.pop()=={'title':['brindle fight'],'typed':['1']}
         gen=lambda:g.eval_on_selector_all('.ideas .gen','e=>e.map(x=>x.textContent)')
         type_('norvania'); g.locator('.req').first.click(); g.wait_for_timeout(700); assert g.locator('.dust').count()==1; g.wait_for_timeout(3200); assert g.locator('.step h2').text_content()=='Norvania' and not g.locator('.hits').is_visible() and 'Jazz' in gen() and not g.locator('.dust').count() and g.locator('.scene').evaluate('e=>getComputedStyle(e).opacity')=='1'; shot('style')
         g.locator('#genre').press_sequentially('heavy'); assert gen()==['Heavy metal'],gen(); g.locator('.ideas .gen').first.click(); assert g.input_value('#genre')=='Heavy metal' and g.locator('.send').text_content()=='Send it as Heavy metal'
-        g.locator('.send').click(); g.wait_for_timeout(1500); assert sent.pop()=={'entry.1314775222':['Norvania'],'entry.1542540809':['Country in Norland; Style: Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content() and g.locator('.hits').is_visible() and g.locator('.req').first.text_content()=='Requested'; shot('thanks')
-        ask(1,'whale polka opera'); assert sent.pop()['entry.1542540809']==['Public holiday in Norvania; Style: whale polka opera']
+        g.locator('.send').click(); g.wait_for_timeout(1500); assert sent.pop()=={'title':['Norvania'],'about':['Country in Norland'],'style':['Heavy metal']} and 'Heavy metal' in g.locator('.said').text_content() and g.locator('.hits').is_visible() and g.locator('.req').first.text_content()=='Requested'; shot('thanks')
+        ask(1,'whale polka opera'); assert sent.pop()=={'title':['Norvania Day'],'about':['Public holiday in Norvania'],'style':['whale polka opera']}
         assert 'whale polka' not in g.evaluate('JSON.stringify(dataLayer.map(x=>[...x]))')
         n=len(sent); g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.locator('.bar .gen').click(); g.wait_for_timeout(700); assert len(sent)==n and g.locator('.req').nth(2).text_content()=='Request +1','Back must not send'
-        g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.keyboard.press('Escape'); g.wait_for_timeout(300); assert sent.pop()=={'entry.1314775222':['Norvanian Church'],'entry.1542540809':['Religion of Norvania']} and len(sent)==n
+        g.locator('.req').nth(2).click(); g.wait_for_timeout(700); g.keyboard.press('Escape'); g.wait_for_timeout(300); assert sent.pop()=={'title':['Norvanian Church'],'about':['Religion of Norvania']} and len(sent)==n
         g.locator('.find,.seek').first.click(); assert g.locator('#q').is_visible() and not g.locator('.step').is_visible()
         # closing halfway through the shift counts the request once and leaves the page as it was
         n=len(sent); type_('moon harbor'); g.locator('.req:enabled').first.click(); g.wait_for_timeout(150); g.keyboard.press('Escape'); g.wait_for_timeout(900); assert len(sent)==n+1 and not g.locator('.dust,.fly,.shift,.away').count() and g.locator('main').evaluate('e=>getComputedStyle(e).opacity')=='1'; sent.pop()
@@ -78,8 +79,8 @@ with P() as p:
         down[0]=True; type_('zzkq blorq'); assert asks()==['zzkq blorq'],asks(); n=len(wp); type_('zzkq blorr'); assert len(wp)==n,'asked Wikipedia again after a refusal'; down[0]=False
         type_('dune'); assert asks()[0]=='Dune',asks(); fail[0]=True; g.locator('.req').first.click(); g.wait_for_timeout(700); g.locator('.send').click(); g.wait_for_timeout(300); assert g.locator('.send').text_content()=='Try again'; fail[0]=False
         g.locator('.send').click(); g.wait_for_timeout(1000); assert g.locator('.req').first.is_disabled(); shot('requested')
-        assert sent==[{'entry.1314775222':['Dune'],'entry.1542540809':['Frank Herbert']}],sent
-        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==7 and 'search_close' not in ev,ev
+        assert sent==[{'title':['Dune'],'about':['Frank Herbert']}],sent
+        ev=g.evaluate("dataLayer.filter(x=>x[0]==='event').map(x=>x[1])"); assert ev.count('book_request')==8 and 'search_close' not in ev,ev
         type_('dune'); assert g.locator('.req').first.text_content()=='Requested'
         scene=g.evaluate("sessionStorage.getItem('ms-scene')"); assert scene in('galaxy','nursery','lights'),scene
         g.reload(wait_until='domcontentloaded'); g.wait_for_timeout(400); g.locator('.find,.seek').first.click(); down[0]=True; type_('dune'); g.wait_for_timeout(1200); assert g.locator('.req').first.text_content()=='Requested'; down[0]=False

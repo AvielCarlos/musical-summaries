@@ -2,3 +2,5 @@ __pycache__/
 preview/
 dist/
 preview.html
+node_modules/
+.netlify/
