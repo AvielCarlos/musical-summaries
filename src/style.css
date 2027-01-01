@@ -148,3 +148,4 @@ footer{border-top:1px solid var(--line);background:rgba(10,6,14,.8);padding:clam
 .sp{min-height:152px;margin:0 0 16px}.sp iframe{margin:0}.upnext{margin-top:18px;max-width:460px}.upnext.lit{border-color:var(--a);box-shadow:0 0 40px -12px var(--a)}
 .dockbar .nx{overflow:hidden;text-overflow:ellipsis;max-width:220px}
 @media(max-width:700px){.game{grid-template-columns:minmax(0,1fr)}.gpic{width:150px}.dockbar{flex-wrap:wrap;gap:0 12px}.dockbar p{flex-basis:100%}.dockbar span{gap:14px;width:100%}.dockbar .nx{max-width:none;flex:0 1 auto;margin-right:auto}body.docked{padding-bottom:180px}}
+.gfoot+.clues{margin:22px 0 0;border-top:1px solid var(--line)}.gfoot+.clues li:last-child{font:inherit;color:var(--mid)}

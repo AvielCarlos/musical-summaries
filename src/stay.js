@@ -23,7 +23,7 @@ if(box&&songs)fetch(base+'game.json?v='+box.dataset.game).then(r=>{if(!r.ok)thro
     pic.style.setProperty('--c',ans.c);if(ans.i){const i=new Image(320,320);i.src=base+'img/'+slug+'-320.webp';i.alt='Blurred cover';pic.append(i)}
     side.append(head,list,msg,foot);box.replaceChildren(pic,side);
     const draw=()=>{pic.dataset.left=st.d?0:TRIES-st.g.length;list.replaceChildren(...clues.slice(0,st.d?4:st.g.length+1).map(c=>el('li','',c)));
-      if(st.d){const i=$('img',pic);if(i)i.alt='Cover of '+ans.t;finish()}};
+      if(st.d){const i=$('img',pic);if(i)i.alt='Cover of '+ans.t;finish();side.append(list)}};
     const turn=g=>{if(st.d)return;if(!st.g.length)send('game_start',{place:'game',song:slug});st.g.push(g?g.s:'');
       if(g===ans){st.w=1;st.d=1}else if(st.g.length>=TRIES)st.d=1;
       else msg.textContent=!g?'Here is another clue.':'Not '+g.t+(g.f.some(x=>ans.f.includes(x))?', but they share a shelf.':'.')+' Here is another clue.';
