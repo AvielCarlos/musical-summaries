@@ -156,19 +156,44 @@ if(f){let shelfName='';const cards=$$('.all>li'),none=$('.none'),count=$('.count
   $$('.chips button').forEach(b=>b.addEventListener('click',()=>{shelfName=b.dataset.f;$$('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));run()}));}
 };
 pageInit();window.pageInit=pageInit;
-/* preview player: Spotify's own embed, docked at the bottom */
+/* preview player: Spotify's own embed, docked at the bottom. It goes on to the next song when one ends, until it is closed */
 if(document.body.dataset.embed==='on'){
-  const dock=$('.dock'),frame=$('.frame',dock);let ctl,api;
+  const dock=$('.dock'),frame=$('.frame',dock),next=$('.nx',dock);let ctl,api,now;
   const ready=()=>api||(api=new Promise((ok,no)=>{window.onSpotifyIframeApiReady=ok;const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.onerror=no;document.head.append(s);setTimeout(no,8000)}));
-  document.addEventListener('click',async e=>{const a=e.target.closest('a[data-track]');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();
-    const d=a.dataset,uri='spotify:track:'+d.track;dock.hidden=false;document.body.classList.add('docked');
-    $('p',dock).textContent=d.title;$('.full',dock).href=base+songs.find(s=>s.s===d.slug).u;
-    const y=$('.ytl',dock);y.hidden=!d.yt;y.href='https://www.youtube.com/watch?v='+d.yt;
+  /* how long each song really played. Sent once per song: when it ends, is changed or closed, or the page is left */
+  const meters=[];
+  const meter=(place,ended)=>{let slug='',ms=0,at=0,on=false,over=false;
+    const tick=()=>{const t=Date.now();if(on)ms+=Math.min(t-at,60000);at=t};
+    const flush=full=>{tick();const s=Math.round(ms/1000);ms=0;if(slug&&s>2)send('song_listen',{place,song:slug,value:s,finished:full?'yes':'no'})};
+    const m={start:s=>{flush();slug=s;on=false;over=false},flush:()=>flush(),stop:()=>{flush();on=false;slug=''},
+      update:e=>{const{isPaused:p,isBuffering:b,position:x=0,duration:d=0}=e.data||{};tick();on=!p&&!b;if(on)over=false;
+        /* the end: paused at the last second, or back at the start after a good listen */
+        if(p&&!over&&d>0&&ms>3000&&(x>=d-1500||x<500&&ms>20000)){over=true;flush(true);ended?.(slug)}}};
+    meters.push(m);return m};
+  addEventListener('pagehide',()=>meters.forEach(m=>m.flush()));
+  const plainFrame=(box,track,h,title)=>{const i=document.createElement('iframe');i.title=title;i.width='100%';i.height=h;i.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';i.src='https://open.spotify.com/embed/track/'+track;box.replaceChildren(i)};
+  const song=slug=>songs.find(s=>s.s===slug);
+  const playNext=how=>{const s=song(now?.n);if(!s?.p)return;send('song_next',{place:'player',song:s.s,how});start(s)};
+  const dm=meter('player',()=>playNext('auto'));
+  const start=async s=>{const uri='spotify:track:'+s.p;now=s;dm.start(s.s);dock.hidden=false;document.body.classList.add('docked');
+    $('p',dock).textContent=s.t;$('.full',dock).href=base+s.u;
+    const y=$('.ytl',dock);y.hidden=!s.y;y.href='https://www.youtube.com/watch?v='+s.y;
+    const n=song(s.n);next.hidden=!n?.p;if(n){next.textContent='Next: '+n.t;next.setAttribute('aria-label','Play the next song, '+n.t)}
     if(ctl){ctl.loadUri(uri);ctl.play();return}
-    try{const I=await ready();const el=document.createElement('div');frame.replaceChildren(el);
-      I.createController(el,{uri,width:'100%',height:80},c=>{ctl=c;c.addListener('ready',()=>c.play())})}
-    catch{const i=document.createElement('iframe');i.title='Spotify preview';i.height=80;i.allow='autoplay; encrypted-media';i.src='https://open.spotify.com/embed/track/'+d.track;frame.replaceChildren(i);api=null}});
-  $('button',dock).addEventListener('click',()=>{ctl?.destroy?.();ctl=null;frame.replaceChildren();dock.hidden=true;document.body.classList.remove('docked')});}
+    try{const I=await ready();if(now!==s||dock.hidden)return;const el=document.createElement('div');frame.replaceChildren(el);
+      I.createController(el,{uri,width:'100%',height:80},c=>{ctl=c;c.addListener('playback_update',dm.update);c.addListener('ready',()=>c.play())})}
+    catch{if(now!==s||dock.hidden)return;plainFrame(frame,s.p,80,'Spotify preview');api=null}};
+  document.addEventListener('click',e=>{const a=e.target.closest('a[data-track]');if(!a||e.metaKey||e.ctrlKey)return;const s=song(a.dataset.slug);if(!s?.p)return;e.preventDefault();
+    heroes.forEach(c=>c.pause());start(s)});
+  next.addEventListener('click',()=>playNext('tap'));
+  $('.shut',dock).addEventListener('click',()=>{dm.stop();now=null;ctl?.destroy?.();ctl=null;frame.replaceChildren();dock.hidden=true;document.body.classList.remove('docked')});
+  /* the players at the top of a song page */
+  const heroes=[];
+  $$('[data-sp]').forEach(box=>{const track=box.dataset.sp,slug=$('article[data-song]').dataset.song,title='Spotify preview of '+$('h1').textContent;
+    ready().then(I=>{const el=document.createElement('div'),m=meter('page',()=>$('.upnext')?.classList.add('lit'));box.replaceChildren(el);m.start(slug);
+      I.createController(el,{uri:'spotify:track:'+track,width:'100%',height:152},c=>{heroes.push(c);c.addListener('playback_update',e=>{m.update(e);if(!e.data?.isPaused&&!dock.hidden)$('.shut',dock).click()});const i=$('iframe',box);if(i)i.title=title})
+    }).catch(()=>{api=null;plainFrame(box,track,152,title)})});}
+window.MS={send,songs,base,plain};
 }
 
 /* the dots down the side of the home page, and the phone menu */

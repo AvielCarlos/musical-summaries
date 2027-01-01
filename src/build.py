@@ -55,6 +55,11 @@ SD=lambda d:datetime.date.fromisoformat(d).strftime('%-d %B %Y')
 mmss=lambda n:f'{n//60}:{n%60:02d}'
 words=lambda n:f'{n//60} min {n%60:02d} s'
 LAST=max(max(v['date'] for v in s['vers']) for s in live)
+alike=lambda a,b:len(set(a['shelves'])&set(b['shelves']))*2+(a['author']==b['author'])*5+(a['shelves'][0]==b['shelves'][0])
+NEXT={}; cur=rank[0]; left=rank[1:]
+while left: n=max(left,key=lambda o:(alike(cur,o),-rank.index(o))); NEXT[cur['slug']]=n; left.remove(n); cur=n
+NEXT[cur['slug']]=rank[0]
+for s in soon: NEXT[s['slug']]=max(rank,key=lambda o:(alike(s,o),-rank.index(o)))
 # ---------- SEO genome: which wording each song page is testing (see GENOME.md) ----------
 GENOME=genome.load(HERE+'/genome.json')
 TARGETS=genome.load(HERE+'/targets.json')
@@ -63,14 +68,17 @@ GA4=json.load(open(HERE+'/site.json')).get('ga4','')
 if GA4 and not re.fullmatch(r'G-[A-Z0-9]{6,12}',GA4): sys.exit('site.json: ga4 must look like G-XXXXXXXXXX')
 # Visit counts: no ads, and visitors in Europe are not given a cookie (Google's consent mode).
 EU='AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split()
-GA='' if PREVIEW or not GA4 else f"""<script>window.dataLayer=[];function gtag(){{dataLayer.push(arguments)}}
+# Not counted: robots that say so (link checkers, search engines, test browsers) and any browser where "Stop counting my visits" was tapped on the About page.
+OFF="""window.NC=navigator.webdriver||/bot|crawl|spider|headless|facebookexternal|meta-external|lighthouse/i.test(navigator.userAgent);try{NC=NC||localStorage.getItem('ms-nocount')==='1'}catch(e){}"""
+GA='' if PREVIEW or not GA4 else f"""<script>{OFF}window.dataLayer=[];function gtag(){{dataLayer.push(arguments)}}
 gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'}});
 gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:{json.dumps(EU)}}});
-gtag('js',new Date());gtag('config','{GA4}',{{allow_google_signals:false}})</script><script async src="https://www.googletagmanager.com/gtag/js?id={GA4}"></script>"""
+gtag('js',new Date());gtag('config','{GA4}',{{allow_google_signals:false}});
+if(!NC){{const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id={GA4}';document.head.append(s)}}</script>"""
 # Microsoft Clarity: heatmaps and recordings of taps and scrolling. Not loaded for visitors whose clock is set to Europe; no ad cookies.
 CLARITY=json.load(open(HERE+'/site.json')).get('clarity','')
 if CLARITY and not re.fullmatch(r'[a-z0-9]{8,14}',CLARITY): sys.exit('site.json: clarity must be the short project ID')
-if CLARITY and not PREVIEW: GA+=f"""<script>if(!/^(Europe|Arctic)\\/|^Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe)|^Asia\\/Nicosia/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/')){{window.clarity=function(){{(clarity.q=clarity.q||[]).push(arguments)}};clarity('consentv2',{{ad_Storage:'denied',analytics_Storage:'granted'}});const s=document.createElement('script');s.async=true;s.src='https://www.clarity.ms/tag/{CLARITY}';document.head.append(s)}}</script>"""
+if CLARITY and not PREVIEW: GA+=f"""<script>if(!window.NC&&!/^(Europe|Arctic)\\/|^Atlantic\\/(Reykjavik|Canary|Madeira|Azores|Faroe)|^Asia\\/Nicosia/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/')){{window.clarity=function(){{(clarity.q=clarity.q||[]).push(arguments)}};clarity('consentv2',{{ad_Storage:'denied',analytics_Storage:'granted'}});const s=document.createElement('script');s.async=true;s.src='https://www.clarity.ms/tag/{CLARITY}';document.head.append(s)}}</script>"""
 # ---------- images ----------
 HUES={}
 def vivid(im):
@@ -115,14 +123,14 @@ def images():
 images()
 # ---------- urls ----------
 def path(kind,slug=''):
-    base={'home':'','songs':'songs','song':f'songs/{slug}','shelf':f'shelves/{slug}','about':'about','teach':'songs-for-teaching-literature','press':'press'}[kind]
+    base={'home':'','songs':'songs','song':f'songs/{slug}','shelf':f'shelves/{slug}','about':'about','teach':'songs-for-teaching-literature','press':'press','guess':'guess'}[kind]
     return base
 def url(kind,slug='',depth=0):
     b=path(kind,slug); up='../'*depth
     if PREVIEW: return up+(b.replace('/','-') if b else 'index')+'.html'
     return (up+(b+'/' if b else '')) or './'
 def canon(kind,slug=''): b=path(kind,slug); return SITE+'/'+(b+'/' if b else '')
-def depth(kind): return 0 if PREVIEW else {'home':0,'songs':1,'song':2,'shelf':2,'about':1,'teach':1,'press':1}[kind]
+def depth(kind): return 0 if PREVIEW else {'home':0,'songs':1,'song':2,'shelf':2,'about':1,'teach':1,'press':1,'guess':1}[kind]
 PROF=json.load(open(HERE+'/data/profiles.json'))
 def plinks(g,cls='',rel='noopener me'): return ''.join(f'<li><a href="{E(u)}" target="_blank" rel="{rel}"{cls}>{E(n)}</a></li>' for n,u in PROF[g])
 # a new address whenever these files change, so browsers never pair new pages with old styling
@@ -131,6 +139,7 @@ VER=hashlib.md5(b''.join(open(f'{HERE}/{f}','rb').read() for f in ('style.css','
 VERD=hashlib.md5(json.dumps([[s['slug'],s['title'],s.get('color'),bool(s['main'])] for s in songs]).encode()+b''.join(open(f'{HERE}/{f}','rb').read() for f in ('search/books.json','search/screen.txt','search/song_phrases.json','search/words.bin','search.js'))).hexdigest()[:8]
 LOGO='<svg class="logo" viewBox="-66 -2 368 308" width="42" height="35" aria-hidden="true"><g transform="translate(0 0) scale(1)"><g fill="currentColor"><path d="M0,22C44,-22 96,-6 138,50V142C96,86 44,70 0,114Z"/><path d="M0,126C44,82 96,98 138,154V174C96,118 44,102 0,146Z"/><path d="M300,22C256,-22 204,-6 162,50V142C204,86 256,70 300,114Z"/><path d="M300,126C256,82 204,98 162,154V174C204,118 256,102 300,146Z"/><path d="M0,140C11,129 22,122 33,117V253H0Z"/><path d="M300,140C289,129 278,122 267,117V253H300Z"/><ellipse cx="-16.299999999999997" cy="262" rx="51" ry="37" transform="rotate(-22 -16.299999999999997 262)"/><ellipse cx="250.7" cy="262" rx="51" ry="37" transform="rotate(-22 250.7 262)"/></g><path d="M138,50L150,60L162,50V236L150,221L138,236Z" fill="#f2411f"/></g></svg>'
 SVG_PLAY='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>'
+VER=hashlib.md5((VER+open(HERE+'/stay.js',encoding='utf8').read()).encode()).hexdigest()[:8]; VERD=hashlib.md5((VERD+json.dumps([[s['slug'],NEXT[s['slug']]['slug'],s['main'] and [s['main']['track'],s['main']['yt']]] for s in songs])).encode()).hexdigest()[:8]
 SP='https://open.spotify.com/track/'; WY='https://www.youtube.com/watch?v='
 def cover(s,D,size=320,lazy=True,sizes='(max-width:600px) 45vw, 260px',alt=None):
     a=alt if alt is not None else f"Cover art for the {s['title']} song by Musical Summaries"
@@ -139,7 +148,7 @@ def play(s,label='',cls='play'):
     m=s['main']; return f'''<a class="{cls}" href="{SP}{m['track']}" data-track="{m['track']}" data-title="{E(s['title'])}" data-yt="{m['yt'] or ''}" data-slug="{s['slug']}" target="_blank" rel="noopener" aria-label="Play a preview of {E(s['title'])}">{SVG_PLAY}{label}</a>'''
 def page(kind,slug,title,desc,body,ld=(),og='home',cls='',hue='',dim=1):
     k=depth(kind); D='../'*k
-    nav=''.join(f'<a href="{url(*x[:2],k)}"{" aria-current=page" if (kind,slug)==x[:2] else ""}>{x[2]}</a>' for x in (('songs','','All songs'),('shelf','christmas','Christmas'),('about','','About')))
+    nav=''.join(f'<a href="{url(*x[:2],k)}"{" aria-current=page" if (kind,slug)==x[:2] else ""}>{x[2]}</a>' for x in (('songs','','All songs'),('guess','','Daily game'),('shelf','christmas','Christmas'),('about','','About')))
     foot=''.join(f'<li><a href="{url("song",s["slug"],k)}">{E(s["title"])}</a></li>' for s in sorted(songs,key=lambda s:re.sub(r'^(The|A) ','',s['title'])))
     shelf=''.join(f'<li><a href="{url("shelf",x[0],k)}">{E(x[1])}</a></li>' for x in SHELVES)
     j=''.join('<script type="application/ld+json">'+json.dumps(dict({'@context':'https://schema.org'},**x),ensure_ascii=False).replace('</','<\\/')+'</script>' for x in ld)
@@ -157,8 +166,8 @@ def page(kind,slug,title,desc,body,ld=(),og='home',cls='',hue='',dim=1):
 <div class="fcols"><section><h2>Shelves</h2><ul>{shelf}<li><a href="{url('teach','',k)}">For teachers</a></li></ul></section><section class="az"><h2>Every song, A to Z</h2><ul>{foot}</ul></section></div>
 <div class="last"><p class="fine">Musical Summaries makes original songs that sum up anything, using AI music tools. We started with books, and we hope you read them. We are independent and are not affiliated with or endorsed by the authors, estates, publishers, studios or other rights holders.</p><button type="button" data-motion hidden>Pause motion</button></div></div></footer>
 <dialog class="search" aria-label="Search songs and make requests"><form method="dialog"><label for="q">Find a song, or ask for one about anything</label><div class="row"><input id="q" type="search" autocomplete="off" placeholder="Try Scrooge, whale hunting or black holes"><button value="close">Close</button></div></form><p class="said" role="status"></p><ul class="hits"></ul></dialog>
-<div class="dock" hidden><div class="dockbar"><p></p><span><a class="full">Read the story</a><a class="ytl" target="_blank" rel="noopener">YouTube</a><button type="button">Close</button></span></div><div class="frame"></div></div>
-<script src="{D}data.js?v={VERD}" defer></script><script src="{D}app.js?v={VER}" defer></script><script src="{D}field.js?v={VER}" defer></script>{GA}</body></html>'''
+<div class="dock" hidden><div class="dockbar"><p></p><span><a class="full">Read the story</a><a class="ytl" target="_blank" rel="noopener">YouTube</a><button type="button" class="nx" hidden>Next</button><button type="button" class="shut">Close</button></span></div><div class="frame"></div></div>
+<script src="{D}data.js?v={VERD}" defer></script><script src="{D}app.js?v={VER}" defer></script><script src="{D}stay.js?v={VER}" defer></script><script src="{D}field.js?v={VER}" defer></script>{GA}</body></html>'''
     b=path(kind,slug); f=os.path.join(OUT,url(kind,slug,0)) if PREVIEW else os.path.join(OUT,b,'index.html')
     os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf8').write(h)
 def crumbs(*xs): return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i+1,'name':n,'item':u} for i,(n,u) in enumerate(xs)]}
@@ -197,8 +206,19 @@ ASKS=[('What is a musical summary?','It is the whole of something in one song: a
 ('Can I ask for a song about anything?','Yes. Type it into the search. If we have not made it yet, tap Request. You can pick a music style too. We save only the title, a few words on what it is and the style, and we do not ask who you are.'),
 ('Where can I hear the songs?','Tap any play button for a preview here. The full songs are on Spotify, YouTube and Apple Music, and on other services such as Deezer and Tidal.'),
 ('Are the songs made with AI?','They are created with the help of AI music tools and shaped by people who love a good story. Every song is new and written for its subject.')]
-home=f'''<nav class="dots" aria-label="On this page">{''.join(f'<a href="#{i}" style="--a:{c}"><span>{n}</span></a>' for i,n,c in (('start','Start','#57b9ff'),('bookshelf','The bookshelf','#ffd257'),('most-played','Most played','#ff9a4d'),('one-story','One story, up close','#ff8a6a'),('christmas','The Christmas shelf','#3fe0a0'),('shelves','All the shelves','#8c8dff'),('new','New and coming next','#d3a0ff')))}</nav>
+# ---------- guess the story: one a day (data/game.txt) ----------
+GSTART='2026-12-18'
+def byline(s):
+    a,y=s['author'],s['year']; w='It has '+a.lower() if a in ('Many authors','Various authors') else 'It is by '+a
+    return w+(f' and was first published in {y}.' if y.isdigit() else f' and dates from {y}.' if 'BC' in y else f' and is {y.lower()}.')
+BYSLUG={s['slug']:s for s in songs}; GAMES=[l.strip().split('|') for l in open(HERE+'/data/game.txt',encoding='utf8') if l.strip() and l[0]!='#']
+assert all(len(l)==4 and l[0] in BYSLUG for l in GAMES) and len({l[0] for l in GAMES})==len(GAMES),'data/game.txt: each line is a page slug and three clues, once each'
+GJ=json.dumps(dict(start=GSTART,games=[[l[0],*(c.replace("'",'\u2019') for c in l[1:]),byline(BYSLUG[l[0]])] for l in GAMES]),ensure_ascii=False,separators=(',',':'))
+GV=hashlib.md5(GJ.encode()).hexdigest()[:8]
+GAME='' if PREVIEW else f'<section class="wrap guess" id="today" data-cam="page" data-hue="#6fe3e1" style="--a:#6fe3e1"><h2>Guess the story</h2><p class="lede">Four clues, one story. There is a new one every day.</p><div class="game pane" data-game="{GV}"><noscript>The game needs JavaScript.</noscript></div></section>'
+home=f'''<nav class="dots" aria-label="On this page">{''.join(f'<a href="#{i}" style="--a:{c}"><span>{n}</span></a>' for i,n,c in (('start','Start','#57b9ff'),('today','Guess the story','#6fe3e1'),('bookshelf','The bookshelf','#ffd257'),('most-played','Most played','#ff9a4d'),('one-story','One story, up close','#ff8a6a'),('christmas','The Christmas shelf','#3fe0a0'),('shelves','All the shelves','#8c8dff'),('new','New and coming next','#d3a0ff')))}</nav>
 <section class="hero" id="start" data-cam="hero"><div class="wrap"><div class="copy"><h1>Songs that tell the story of absolutely anything</h1><p class="lede">We started with great books. Here are {len(live)} songs, each one a whole story in a few minutes. Movies, history, science, famous lives, big ideas: ask for anything, and it could be next.</p><p class="cta"><button class="seek" type="button">Find a song, or ask for one</button><a class="btn line" href="#bookshelf">Pull a book off the shelf</a></p><div class="below"><p class="badge"><svg viewBox="0 0 48 60" width="44" height="55" aria-hidden="true"><path d="M13 32 6 57l10-5 6 8 5-24zM35 32l7 25-10-5-6 8-5-24z" fill="#e4572e"/><circle cx="24" cy="21" r="20" fill="#ffc629"/><circle cx="24" cy="21" r="14.5" fill="none" stroke="#24103b" stroke-width="2"/><path d="M21 28.5a3.4 2.7 0 1 1-2-2.4V14l11-2.4v13.6a3.4 2.7 0 1 1-2-2.4v-7.2l-7 1.5z" fill="#24103b"/></svg><span><strong>{ALLPLAYS:,}</strong> <span>plays and views in the past year</span></span></p>{fresh}</div></div></div></section>
+{GAME}
 <section class="books" id="bookshelf" data-cam="book"><div class="wrap"><h2>Pull a book off the shelf</h2><p class="lede">The most played stand first. The thicker the spine, the longer the song.</p></div>
 <div class="shelf" tabindex="0" role="group" aria-label="Bookshelf of songs, most played first"><ul>{''.join(spine(s,i) for i,s in enumerate(order))}</ul></div><div class="board"></div></section>
 <section class="wrap most" id="most-played" data-cam="staff" data-hue="#ff9a4d"><h2>Most played</h2><div class="split pane"><a class="lead1" href="{url('song',hi['slug'],0)}">{cover(hi,'',640,sizes='(max-width:800px) 92vw, 480px',alt='')}<strong>{E(hi['title'])}</strong><span class="count3">{hi['total']:,} plays and views</span><span>{E(first(hi['B']))}</span></a><ol class="list">{''.join(row(s,0,i+1) for i,s in enumerate(rank[:9]))}</ol></div><p class="top20"><a class="btn" href="{TOP20}" target="_blank" rel="noopener">Play the Top 20 on Spotify</a><span>Our most played book songs in one playlist, updated every month.</span></p></section>
@@ -228,11 +248,13 @@ KINDS={'book':('Book','Author','First published','Book','author'),'movie':('Movi
 SHORTS=json.load(open(f'{HERE}/data/shorts.json'))   # song page -> its best YouTube Short; how to choose: README
 def related(s):
     return sorted([o for o in live if o is not s],key=lambda o:(-(len(set(o['shelves'])&set(s['shelves']))*2+(o['author']==s['author'])*5+(o['shelves'][0]==s['shelves'][0])),abs(rank.index(o)-(rank.index(s) if s in rank else 0))))[:4]
+def upnext(s,k):
+    n=NEXT[s['slug']]; return f'<div class="fresh upnext"><a href="{url("song",n["slug"],k)}">{cover(n,"../"*k,sizes="68px",alt="")}<span><small>Next story</small><strong>{E(n["title"])}</strong><small>{E(n["author"])}</small></span></a>{play(n)}</div>'
 for s in songs:
     k=depth('song'); D='../'*k; m=s['main']; T=E(s['title']); vs=s['vers']; ys=s['year']; by=f"{E(s['author'])}"
     def players(v,i):
         lab='' if len(vs)==1 else f'<h3>{["Version one","Version two"][i]}, {SD(v["date"])}</h3>'
-        sp='' if PREVIEW else f'<iframe title="Spotify preview of {T}" src="https://open.spotify.com/embed/track/{v["track"]}" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'
+        sp='' if PREVIEW else f'<div class="sp" data-sp="{v["track"]}"></div><noscript><iframe title="Spotify preview of {T}" src="https://open.spotify.com/embed/track/{v["track"]}" width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe></noscript>'
         links=f'<p class="cta"><a class="btn" href="{SP}{v["track"]}" target="_blank" rel="noopener">Listen on Spotify</a>'+(f'<a class="btn line" href="{WY}{v["yt"]}" target="_blank" rel="noopener">Listen on YouTube</a>' if v['yt'] else f'<a class="btn line" href="{YT}" target="_blank" rel="noopener">Our YouTube channel</a>')+(f'<a class="btn line" href="{apple(v)}" target="_blank" rel="noopener">Listen on Apple Music</a><a class="btn line" href="{itunes(v)}" target="_blank" rel="noopener">Buy on iTunes</a>' if apple(v) else '')+'</p>'
         return lab+sp+links
     if m:
@@ -253,7 +275,7 @@ for s in songs:
     hs,hm=g.get('h_summary',f"{s['title']}: a short summary"),g.get('h_meaning',f"What {s['title']} means")
     blocks=[f"<h2>{E(hs)}</h2><p>{E(s['S'])}</p>",f"<h2>{E(hm)}</h2><p>{E(s['M'])}</p>"]; asked=f'<section class="wrap ask1"><div class="pane two"><h2>Good questions</h2><div>{qa([(q,E(a)) for q,a in s["Q"]])}</div></div></section>' if s['Q'] else ''
     kind,maker,when,made,role=KINDS[s['kind']]; facts=[x for x in ((kind,T),(maker,by),(when,E(ys))) if x[1]]+([('Song length',' and '.join(words(v['sec']) for v in vs)),('Song released',' and '.join(SD(v['date']) for v in vs))] if m else [('Song','Coming next')])+[('Shelves',', '.join(f'<a href="{url("shelf",x,k)}">{E(SN[x][1])}</a>' for x in s['shelves']))]
-    body=f'''<article data-song="{s['slug']}" data-angle="{genome.angle(s,GENOME)}" style="--c:{s['color']}"><section class="songhero" data-cam="song"><div class="wrap"><div class="art">{art}</div><div class="txt"><p class="seat">{' · '.join(x for x in (KINDS[s['kind']][0],by,E(ys)) if x)}</p><h1>{T}</h1><p class="sub">{E(g['sub'])}</p>{plays}{listen}</div></div></section>
+    body=f'''<article data-song="{s['slug']}" data-angle="{genome.angle(s,GENOME)}" style="--c:{s['color']}"><section class="songhero" data-cam="song"><div class="wrap"><div class="art">{art}</div><div class="txt"><p class="seat">{' · '.join(x for x in (KINDS[s['kind']][0],by,E(ys)) if x)}</p><h1>{T}</h1><p class="sub">{E(g['sub'])}</p>{plays}{listen}{upnext(s,k)}</div></div></section>
 <div class="wrap cols pane" data-cam="book"><section class="story">{''.join(blocks if not g['meaning_first'] else blocks[::-1])}<h2>{'The background' if s['kind']=='topic' else 'Where the '+genome.NOUN[s['kind']]+' came from'}</h2><p>{E(s['O'])}</p></section><aside><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in facts)}</dl></aside></div>{asked}
 <section class="behind" data-cam="staff"><div class="wrap"><h2>The story behind the song</h2><p>{E(s['B'])}</p></div></section>{video}
 <section class="wrap" data-cam="side"><h2>If you liked {T}</h2><ul class="grid four">{''.join(tile(o,k) for o in related(s))}</ul></section></article>'''
@@ -271,7 +293,7 @@ ab=f'''<section class="wrap head" data-cam="page"><h1>We can turn anything into 
 <h2>How a song gets its sound</h2><p>The subject decides. We ask when and where it happens, who is telling it, and what the air feels like. A Greek tragedy gets a chorus of men and a bouzouki. A Victorian mystery gets a parlour piano and a raised eyebrow. A farm in Maine gets a fiddle. Then we choose the voice that would be telling the story, and we let it speak.</p>
 <h2>How we make them</h2><p>Musical Summaries is a small project from British Columbia, Canada. The songs are created with the help of AI music tools and shaped by people who love a good story. Every song is new, written for its subject. We would rather tell you that than leave you wondering.</p>
 <h2>Who is behind it</h2><p>Musical Summaries is made by Aviel Carlos in Victoria, British Columbia, who also built <a href="https://aventi.app/">Aventi, a guide to things to do in Victoria</a>, and keeps <a href="https://linktr.ee/Avielcarlos" rel="me">links to more music and projects</a> in one place. Writing about us? The <a href="{url('press','',depth('about'))}">press kit</a> has facts, pictures and links.</p>
-<h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p>'''+('' if not GA4 else '<h2>What we count</h2><p>We use Google Analytics to count visits and taps, such as song previews, links, menus and downloads, so we know which songs people enjoy and what is hard to find. Outside Europe we also use Microsoft Clarity, which shows us where people tap and scroll by recording visits, with anything typed hidden. We show no ads. Visitors in Europe are counted without cookies. The Spotify and YouTube players follow their own privacy rules.</p><h2>Asking for a song about anything</h2><p>When you search, your words are also looked up in Open Library, a free book catalogue run by the Internet Archive, in Wikipedia and in Apple Podcasts, so we can show books, movies, podcasts, people, places, events and ideas we have not turned into songs yet. If you tap Request, we save only the title, the author or a few words on what it is, and the music style if you give one. We do not ask who you are.</p>')+'''</section>'''
+<h2>Where to begin</h2><p>Start with <a href="{url('song','great-gatsby',depth('about'))}">The Great Gatsby</a>, our first song. In December, begin with <a href="{url('song','christmas-carol',depth('about'))}">A Christmas Carol</a>. If you are listening with children, try <a href="{url('song','charlottes-web',depth('about'))}">Charlotte\u2019s Web</a>. Teachers, librarians and book clubs are welcome to play any of them.</p>'''+('' if not GA4 else '<h2>What we count</h2><p>We use Google Analytics to count visits and taps, such as song previews, links, menus and downloads, so we know which songs people enjoy and what is hard to find. Outside Europe we also use Microsoft Clarity, which shows us where people tap and scroll by recording visits, with anything typed hidden. We show no ads. Outside Europe, Google Analytics keeps a cookie with a random number for up to two years, so we can tell a first visit from a return. Visitors in Europe are counted without cookies. We also count how long a preview plays and how many clues a daily game takes. Your game results stay in your own browser. The Spotify and YouTube players follow their own privacy rules.</p><p><button class="btn line" type="button" data-nocount hidden>Stop counting my visits</button></p><h2>Asking for a song about anything</h2><p>When you search, your words are also looked up in Open Library, a free book catalogue run by the Internet Archive, in Wikipedia and in Apple Podcasts, so we can show books, movies, podcasts, people, places, events and ideas we have not turned into songs yet. If you tap Request, we save only the title, the author or a few words on what it is, and the music style if you give one. We do not ask who you are.</p>')+'''</section>'''
 page('about','','About Us: How We Turn Books and Anything Else Into Songs','What a musical summary is, how each subject gets its sound, how the songs are made, who makes them, and which one to hear first.',ab,[{'@type':'AboutPage','name':'About Musical Summaries','url':canon('about')},GROUP],dim=.8)
 # ---------- teachers ----------
 kt=depth('teach'); Dt='../'*kt
@@ -282,6 +304,8 @@ tb=f"""<section class="wrap head" data-cam="page"><h1>Songs for teaching literat
 <h2>Songs with literary devices to listen for</h2><p><strong>Refrain.</strong> <a href="{url('song','animal-farm',kt)}">Animal Farm</a> repeats its refrain with small changes, the way the commandments change on the barn wall.</p><p><strong>Point of view.</strong> <a href="{url('song','cuckoos-nest',kt)}">One Flew Over the Cuckoo’s Nest</a> is sung by Chief Bromden, who tells the book. Ask what he sees that others miss, and how far to trust him.</p><p><strong>Chorus and dramatic irony.</strong> In <a href="{url('song','oedipus-rex',kt)}">Oedipus Rex</a> a group of men answers the king, as the chorus did on the Greek stage. The listener guesses the truth before he does.</p><p><strong>Satire.</strong> <a href="{url('song','gullivers-travels',kt)}">Gulliver’s Travels</a> is a sea song with a sneer. Ask who is being laughed at in each land.</p></section>
 <section class="wrap"><h2>Songs for English class, by book</h2><ul class="stories pane">{''.join(f"""<li><a href="{url('song',s['slug'],kt)}">{cover(s,Dt,alt='')}</a><div><h2><a href="{url('song',s['slug'],kt)}">{E(s['title'])}</a></h2><p class="by">{E(s['author'])}, {mmss(s['main']['sec'])}</p><p>{E(s['M'])}</p>{play(s,' Preview','pill')}</div></li>""" for s in tl)}</ul></section>"""
 page('teach','','Songs for Teaching Literature | Musical Summaries','Songs for teaching literature, matched to books on the reading list. For English class: activities, literary devices, summaries and themes.',tb,[{'@type':'CollectionPage','name':'Songs for teaching literature','url':canon('teach')},crumbs(('Home',SITE+'/'),('Songs for teaching literature',canon('teach')))],dim=.8)
+# ---------- the daily game's own page ----------
+if not PREVIEW: page('guess','','Guess the Story: A Free Daily Book Guessing Game','A new story to guess every day, from four clues and a blurred cover. Free, no sign-up. Then hear it as a song.',GAME.replace('<h2>Guess the story</h2>','<h1>Guess the story</h1>').replace('class="wrap guess"','class="wrap head guess"')+f'''<section class="wrap prose pane" data-cam="book"><h2>How it works</h2><p>Read the first clue and type a title or an author. Every wrong guess brings another clue and a sharper picture. You have four guesses. Each answer is one of our {len(GAMES)} stories, and you can hear the released ones as a song straight away.</p><p>The story changes at midnight where you are. There is nothing to sign up for. If you miss a day you lose nothing, and you can play earlier ones whenever you like.</p><p class="cta"><a class="btn line" href="{url('songs','',1)}">See every song</a></p></section>''',[crumbs(('Home',SITE+'/'),('Guess the story',canon('guess')))],hue='#6fe3e1',dim=.8)
 # ---------- press kit ----------
 kp=depth('press'); Dp='../'*kp; PK=sorted(os.listdir(HERE+'/press')); PT=[s for s in rank if f"{s['slug']}-cover.jpg" in PK]
 byservice=sorted(((n,sum(s['plays'][x] for s in live)) for x,n in SERVICES.items()),key=lambda x:-x[1])
@@ -319,9 +343,13 @@ os.makedirs(OUT+'/search',exist_ok=True); open(OUT+'/search/books.json','w',enco
 for f in ('words.bin','words.json'): shutil.copy(f'{SR}/{f}',OUT+'/search/')
 shutil.copy(HERE+'/search.js',OUT+'/search/')
 SV=hashlib.md5(bk.encode()+b''.join(open(f,'rb').read() for f in (SR+'/words.bin',SR+'/words.json',HERE+'/search.js'))).hexdigest()[:8]
+for d,s in zip(idx,rank+soon):   # what the player needs: track, YouTube id, and the song after it
+    d['n']=NEXT[s['slug']]['slug']
+    if s['main']: d.update(p=s['main']['track'],y=s['main']['yt'] or '')
+shutil.copy(HERE+'/stay.js',OUT); open(OUT+'/game.json','w',encoding='utf8').write(GJ)
 open(OUT+'/data.js','w',encoding='utf8').write('window.SONGS='+json.dumps(idx,ensure_ascii=False)+f";window.SV='{SV}';")
 if not PREVIEW:
-    U=[('home',''),('songs',''),('about',''),('teach',''),('press','')]+[('shelf',x[0]) for x in SHELVES]+[('song',s['slug']) for s in songs]
+    U=[('home',''),('songs',''),('about',''),('teach',''),('guess',''),('press','')]+[('shelf',x[0]) for x in SHELVES]+[('song',s['slug']) for s in songs]
     today=os.environ.get('BUILD_DATE',datetime.date.today().isoformat())
     open(OUT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'\n<url><loc>{canon(*u)}</loc><lastmod>{today}</lastmod></url>' for u in U)+'\n</urlset>\n')
     # ---------- short addresses for captions: /gatsby, and /ig /tiktok /yt /fb for profiles (see README) ----------
