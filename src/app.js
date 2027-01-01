@@ -95,14 +95,14 @@ const lookup=q=>{clearTimeout(wait);ask?.abort();const w=plain(q).split(/[^a-z0-
     const all=Promise.all([get('books',books),get('wiki',others),get('pods',()=>podcasts(w,c.signal))]);
     await Promise.race([all,new Promise(r=>setTimeout(r,700))]);early=false;fill();
     await all;clearTimeout(out);if(c===ask&&q===qq.value){busy=false;show()}},600)};
-/* requests go to our own Google Form: the title and the author (or the kind and year, such as "Movie, 2010"), nothing about the visitor */
-const FORM='https://docs.google.com/forms/d/e/1FAIpQLScXG2yyDqIXTF3T9vPbBC7EfGYJ3V61TxOiGBnRUW-2zIvXxA/formResponse';
+/* requests go to our own service (netlify/functions/requests.mjs): the title, a few words on what it is and the style, nothing about the visitor */
+const REQUESTS='https://musical-summaries.netlify.app/api/requests';
 let mine;try{mine=new Set(JSON.parse(localStorage.getItem('ms-requests')||'[]'))}catch{mine=new Set()}
 const say=$('.said'),qq=q;
-/* the music they would like: search the list or make one up. One choice for whatever they ask for next. It goes in the form's second answer, so the form stays as it is */
+/* the music they would like: search the list or make one up. One choice for whatever they ask for next */
 const GENRES="Pop,Rock,Hip hop,Country,Jazz,Heavy metal,Folk,Musical theatre,Classical,Electronic,Reggae,Gospel,Blues,Soul,R&B,Funk,Disco,Punk,Pop punk,Indie rock,Indie folk,Indie pop,Alternative rock,Classic rock,Hard rock,Glam rock,Progressive rock,Psychedelic rock,Soft rock,Southern rock,Surf rock,Folk rock,Garage rock,Grunge,Emo,Shoegaze,Post-rock,Rockabilly,Rock and roll,Doo-wop,Barbershop,A cappella,Death metal,Black metal,Symphonic metal,Power metal,Thrash metal,Nu metal,Industrial,Hardcore,Ska,Dub,Dancehall,Reggaeton,Salsa,Bachata,Cumbia,Merengue,Tango,Bossa nova,Samba,Mariachi,Ranchera,Corrido,Flamenco,Latin pop,Afrobeats,Afrobeat,Amapiano,Highlife,Rap,Trap,Drill,Boom bap,Lo-fi hip hop,Spoken word,House,Deep house,Techno,Trance,Dubstep,Drum and bass,Ambient,Synthwave,Synth-pop,New wave,Hyperpop,Chiptune,Trip hop,EDM,Eurodance,K-pop,J-pop,City pop,Anime theme,Bollywood,Bhangra,Qawwali,Raga,Arabic pop,Klezmer,Celtic,Irish folk,Scottish pipes,Sea shanty,Bluegrass,Americana,Honky-tonk,Outlaw country,Country pop,Zydeco,Cajun,Swing,Big band,Bebop,Smooth jazz,Ragtime,Dixieland,Cabaret,Torch song,Opera,Baroque,Romantic piano,Orchestral,Film score,Choral,Gregorian chant,Medieval ballad,Madrigal,Waltz,Polka,March,Lullaby,Children's song,Nursery rhyme,Christmas carol,Hymn,Worship,Spiritual,Throat singing,Yodelling,Singer-songwriter,Acoustic,Power ballad,Dream pop,Gothic folk,Dark cabaret,Steampunk,Comedy song".split(',');
 const vote=b=>key(b.t)+(b.kind?'|'+b.a:'');
-const post=(item,g)=>fetch(FORM,{method:'POST',mode:'no-cors',keepalive:true,credentials:'omit',body:new URLSearchParams({'entry.1314775222':item.t,'entry.1542540809':[item.a,g&&'Style: '+g].filter(Boolean).join('; ')})});
+const post=(item,g,typed)=>fetch(REQUESTS,{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',body:new URLSearchParams({title:item.t,about:item.a||'',style:g,...(typed&&{typed:1})})}).then(r=>{if(!r.ok)throw r.status});
 const counted=(item,typed,g)=>{mine.add(vote(item));try{localStorage.setItem('ms-requests',JSON.stringify([...mine].slice(-300)))}catch{}
   send('book_request',{place:'search',book:typed?'typed in':item.t,kind:typed?'typed in':item.kind||'Book',genre:!g?'any':GENRES.find(x=>plain(x)===plain(g))||'their own'})};
 /* the second step: what was asked for dissolves into a search for its music style */
@@ -120,10 +120,10 @@ const style=()=>pick.value.trim().replace(/\s+/g,' ');
   step.fresh=()=>{pick.value='';go.disabled=false;suggest()};
   back.addEventListener('click',()=>{asked=null;say.textContent='';flow(false)});shut.addEventListener('click',()=>dlg.close());
   go.addEventListener('click',async()=>{if(!asked||go.disabled)return;const it=asked,g=style();asked=null;go.disabled=true;go.textContent='Sending';
-    try{await post(it.item,g);counted(it.item,it.typed,g);say.textContent='Thank you. '+it.item.t+' has your vote'+(g?', in the style of '+g:'')+'.';if(dlg.open)flow(false)}
+    try{await post(it.item,g,it.typed);counted(it.item,it.typed,g);say.textContent='Thank you. '+it.item.t+' has your vote'+(g?', in the style of '+g:'')+'.';if(dlg.open)flow(false)}
     catch{asked=it;go.disabled=false;go.textContent='Try again';say.textContent='That did not send. Please check your connection and try again.'}});
   /* they already tapped Request, so leaving without a style still counts */
-  const leave=()=>{if(!asked)return;const it=asked,g=style();asked=null;post(it.item,g).then(()=>counted(it.item,it.typed,g),()=>{})};
+  const leave=()=>{if(!asked)return;const it=asked,g=style();asked=null;post(it.item,g,it.typed).then(()=>counted(it.item,it.typed,g),()=>{})};
   dlg.addEventListener('close',leave);addEventListener('pagehide',leave)}
 /* the shift to the music style: the page gives way to a scene, and the words come apart into its stars and settle as the next panel (stars.js).
    The title that was tapped stays in view throughout. Avi, 1 Jan 2027: a random one of the three scenes for each visit, here never the same twice in a row */

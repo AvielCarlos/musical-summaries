@@ -1,0 +1,9 @@
+# Only the song request service (netlify/functions/requests.mjs). The website itself stays on GitHub Pages.
+# The ignore line skips every build that doesn't change the service, so new songs cost no deploy credits.
+[build]
+  publish = "netlify/public"
+  ignore = "test -n \"$CACHED_COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify netlify.toml package.json package-lock.json"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
