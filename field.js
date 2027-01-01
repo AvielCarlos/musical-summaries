@@ -234,7 +234,9 @@ function frame(now) {
   if (!paused && dt > .034) { if (++slow > 40 && scale > .8) { scale *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - .5);
   if (!paused || move > .002) kick();
 }
-const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+let held = false;   // a scene covers the page while a music style is chosen, so there is nothing to draw
+addEventListener('fieldhold', e => { held = e.detail; last = performance.now(); kick(); });
+const kick = () => { if (!raf && !held && !document.hidden) raf = requestAnimationFrame(frame); };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.add('no-gl'); });
 addEventListener('resize', () => { size(); kick(); });
 addEventListener('scroll', kick, { passive: true });
