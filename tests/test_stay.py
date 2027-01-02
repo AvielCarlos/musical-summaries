@@ -46,6 +46,7 @@ with P() as p:
         g.get_by_text('Play an earlier one').click(); assert g.inner_text('.game .seat')=='Number 15'
         for _ in range(4): g.locator('.gform .btn').click()
         assert 'got away' in g.inner_text('.gsay') and 'solved 1 of 2' in g.inner_text('.gnote')
+        assert 'comes back tomorrow' in g.inner_text('.gsay')
         assert '/?utm' not in g.content(); g.goto(U+'/'); g.wait_for_selector('.gfoot h3'); assert wide(); shot('home-game','#today')
         # the player: counts time, goes on by itself at the end, and by hand
         a=g.locator('.list a[data-track]').first; slug=a.get_attribute('data-slug'); a.click(); g.clock.run_for(100); g.wait_for_function('window.C&&C[0]&&C[0].plays')
@@ -65,6 +66,25 @@ with P() as p:
         g.goto(U+'/about/'); assert not ev('real_visit'); g.mouse.move(50,50); g.mouse.move(90,90); g.mouse.wheel(0,200); g.wait_for_timeout(100); assert len(ev('real_visit'))==1
         assert g.evaluate('NC') and not g.locator('script[src*="googletagmanager"]').count() and not g.locator('script[src*="clarity"]').count()
         g.locator('[data-nocount]').click(); g.wait_for_load_state(); assert g.evaluate('localStorage["ms-nocount"]')=='1' and 'again' in g.inner_text('[data-nocount]'); shot('about','[data-nocount]')
+        # a story that got away comes back after 1, 2, 3, 5 and 8 days, and only then
+        day=2
+        def visit(add):
+            global day; day+=add; g.clock.set_fixed_time(f'2027-01-{day:02d}T12:00:00'); g.goto(U+'/guess/'); g.wait_for_selector('.game .seat')
+            if g.locator('.gform').count():
+                seen=g.inner_text('.gsay'); t=BY[G['games'][day+13][0]]['t']; g.fill('#guess',t); g.keyboard.press('Enter'); g.wait_for_selector('.gfoot h3'); return seen
+        TRY=g.get_by_role('button',name='Try the one that got away'); old=BY[G['games'][14][0]]['t']
+        for i,gap in enumerate((1,2,3,5,8)):
+            if gap>1: visit(gap-1); assert not TRY.count(),(gap,'too early')
+            assert 'got away is back' in visit(1); TRY.click(); assert g.inner_text('.game .seat')=='Back again, number 15'
+            if i==0: shot('game-back')
+            g.fill('#guess',old); g.keyboard.press('Enter'); g.wait_for_selector('.gfoot h3'); say=g.inner_text('.gsay')
+            assert (f'comes back in {(2,3,5,8)[i]} days' in say) if i<4 else 'you know it now' in say,say; assert ev('game_back')[0]['value']==i+1 and wide()
+            if i==0: shot('game-back-done')
+        assert g.evaluate('localStorage["ms-back"]')=='{}'
+        # missing it again starts over, and a reload does not bring it back early
+        g.evaluate("localStorage['ms-back']=JSON.stringify({'"+G['games'][14][0]+"':{n:15,r:3,due:1}})"); visit(1); TRY.click()
+        for _ in range(4): g.locator('.gform .btn').click()
+        assert 'away again. It comes back tomorrow' in g.inner_text('.gsay'); g.reload(); g.wait_for_selector('.gfoot h3'); assert not TRY.count()
         c.close()
     # an ordinary browser is counted, until the switch is used
     c=b.new_context(user_agent='Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/140 Safari/537.36',timezone_id='America/Vancouver'); c.add_init_script("Object.defineProperty(navigator,'webdriver',{get:()=>false})"); g=c.new_page(); g.route('**/*',route); tags=lambda:g.locator('script[src*="googletagmanager"],script[src*="clarity.ms"]').count()

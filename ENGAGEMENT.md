@@ -17,7 +17,7 @@ Avi's goal for every site (31 Dec 2026): it should evolve mainly for how long pe
 ## What we watch
 1. Active time per real visit (Clarity, "Active time spent").
 2. Returning visitors (Clarity). Europe is not in it: visitors there have no cookie and no Clarity.
-3. What should move those two: pages per visit, `song_listen` seconds, `song_next`, `game_done`, `game_more`.
+3. What should move those two: pages per visit, `song_listen` seconds, `song_next`, `game_done`, `game_more`, `game_back` (a missed story tried again; its value is the step, 1 to 5).
 
 The owner's own devices should be left out: About page, "Stop counting my visits", once per browser.
 
@@ -38,3 +38,4 @@ Until there are 100 real visits in 28 days, more visitors matter more than more 
 
 ## Log
 - 1 Jan 2027, drafted: the daily game, the player that goes on by itself, the next story at the top of every song page, and the counts above.
+- 2 Jan 2027, drafted, not live: stories someone missed in the daily game come back after 1, 2, 3, 5 and 8 days (`GAPS` in `src/stay.js`). Judge it after the daily game itself, by `game_back` and returning visitors. The case for it is that spaced retries help people remember and give a reason to return; studies do not show that growing gaps beat equal ones.
