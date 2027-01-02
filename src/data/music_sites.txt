@@ -1,0 +1,102 @@
+# The 100 most visited music websites in the world, most visited first. Page: /music-websites/ (how it is ranked and refreshed: src/README.md).
+# name|address|branch|what it is for (under 75 letters)
+Spotify|https://open.spotify.com/|listen|The biggest music streaming service in the world
+YouTube Music|https://music.youtube.com/|listen|Songs, live takes and remixes from all over YouTube
+Genius|https://genius.com/|words|Lyrics, with the meaning explained line by line
+SoundCloud|https://soundcloud.com/|listen|Where new artists upload first, from bedroom demos to DJ sets
+Ticketmaster|https://www.ticketmaster.com/|live|Concert tickets, from clubs to stadiums
+Suno|https://suno.com/|make|Turn a few words into a whole song with AI
+Ultimate Guitar|https://www.ultimate-guitar.com/|words|Guitar chords and tabs, written by players
+Yandex Music|https://music.yandex.ru/|listen|Russia’s big streaming service
+Apple Music|https://music.apple.com/|listen|Streaming, live radio and playlists from Apple
+Letras|https://www.letras.com/|words|Lyrics and translations, a giant in Latin America
+Discogs|https://www.discogs.com/|discover|Every pressing of every record, and a place to buy them
+Last.fm|https://www.last.fm/|discover|Keeps a diary of what you play and finds your next favourite
+Shazam|https://www.shazam.com/|discover|Names the song that is playing, and charts what the world asks
+Deezer|https://www.deezer.com/|listen|Streaming from France, with a mix that learns your taste
+AZLyrics|https://www.azlyrics.com/|words|Lyrics, plain and fast, from A to Z
+Smule|https://www.smule.com/|make|Karaoke duets with singers around the world
+BandLab|https://www.bandlab.com/|make|A free recording studio in your browser
+Bandcamp|https://bandcamp.com/|listen|Buy music and merch directly from the artist
+MuseScore|https://musescore.com/|words|Sheet music shared by musicians, for every instrument
+Billboard|https://www.billboard.com/|read|The home of the Hot 100, and music business news
+iHeart|https://www.iheart.com/|listen|Live radio stations and podcasts from across the US
+radiko|https://radiko.jp/|listen|Live radio from all over Japan
+Uta-Net|https://www.uta-net.com/|words|Japanese lyrics, from anime themes to enka
+Songsterr|https://www.songsterr.com/|words|Guitar, bass and drum tabs that play along with you
+Cifra Club|https://www.cifraclub.com.br/|words|Brazil’s favourite place for chords and lessons
+JioSaavn|https://www.jiosaavn.com/|listen|Bollywood and songs in many Indian languages
+Musixmatch|https://www.musixmatch.com/|words|Lyrics and translations, used inside other music apps
+Pandora|https://www.pandora.com/|listen|Radio that builds itself around one song you love (US)
+Gaana|https://gaana.com/|listen|Hindi, Punjabi, Tamil and more Indian music
+setlist.fm|https://www.setlist.fm/|live|What bands really played, show by show
+SiriusXM|https://www.siriusxm.com/|listen|Hosted music channels, sports and talk by satellite and app
+Sweetwater|https://www.sweetwater.com/|gear|Instruments and studio gear, with real buying guides
+Rate Your Music|https://rateyourmusic.com/|discover|Listeners rate everything. The best rabbit hole for albums
+ChordTela|https://www.chordtela.com/|words|Chords for Indonesian and international songs
+Rolling Stone|https://www.rollingstone.com/|read|Music, culture and famous best-of lists since 1967
+Bandsintown|https://www.bandsintown.com/|live|Follow an artist and hear when they play near you
+Eventim|https://www.eventim.de/|live|Concert tickets in Germany and much of Europe
+DistroKid|https://distrokid.com/|make|Puts your own song on Spotify, Apple Music and the rest
+LyricsTranslate|https://lyricstranslate.com/|words|People translate songs into each other’s languages
+Vocal Remover|https://vocalremover.org/|make|Splits any song into voice and music, in the browser
+Guitar Center|https://www.guitarcenter.com/|gear|Guitars, drums and keys, new and used
+Audiomack|https://audiomack.com/|listen|Free streaming with deep hip-hop and Afrobeats roots
+Melon|https://www.melon.com/|listen|The Korean chart every K-pop fan watches
+Album of the Year|https://www.albumoftheyear.org/|discover|Critic and listener scores for new albums, side by side
+Artlist|https://artlist.io/|make|Licensed music and sound for people who make videos
+LaCuerda|https://lacuerda.net/|words|Chords for songs in Spanish
+Online Radio Box|https://onlineradiobox.com/|listen|Radio stations from nearly every country, live
+Far Out Magazine|https://faroutmagazine.co.uk/|read|Stories behind the songs, bands and films
+Reverb|https://reverb.com/|gear|Used and vintage instruments, sold by musicians
+Encyclopaedia Metallum|https://www.metal-archives.com/|discover|The metal archives. Every band, kept by fans
+Musicca|https://www.musicca.com/|gear|Free music theory lessons, and instruments to play on screen
+NetEase Cloud Music|https://music.163.com/|listen|Chinese streaming, loved for its listener comments
+Live Nation|https://www.livenation.com/|live|Tours and festivals from the biggest concert promoter
+eplus|https://eplus.jp/|live|Tickets for concerts and shows in Japan
+American Songwriter|https://americansongwriter.com/|read|How songs get written, told by the people who write them
+Amazon Music|https://music.amazon.com/|listen|Streaming that comes with Prime, or on its own
+Pitchfork|https://pitchfork.com/|read|Album reviews with a score people argue about
+FL Studio|https://www.image-line.com/|make|The beat-making software behind countless hits
+KKBOX|https://www.kkbox.com/|listen|Streaming from Taiwan, strong in Mandarin and Cantonese pop
+Chordify|https://chordify.net/|words|Finds the chords in almost any song for you
+Yamaha|https://www.yamaha.com/|gear|Pianos, guitars, drums and brass from the famous maker
+Thomann|https://www.thomann.de/|gear|Europe’s giant music shop, run from a German village
+Resident Advisor|https://ra.co/|live|Club nights, DJs and electronic music, city by city
+See Tickets|https://www.seetickets.com/|live|Gigs and festivals, mostly in the UK and Europe
+Epidemic Sound|https://www.epidemicsound.com/|make|Music for videos and podcasts, with the rights sorted
+Tower Records Japan|https://tower.jp/|discover|The legendary record shop, alive and well in Japan
+Tekstowo|https://www.tekstowo.pl/|words|Lyrics and Polish translations from a big community
+Qobuz|https://www.qobuz.com/|listen|Hi-res streaming and downloads for careful ears
+Sonos|https://www.sonos.com/|gear|Speakers that fill every room with the same song
+TIDAL|https://tidal.com/|listen|Lossless streaming, with full credits for every song
+Radio Garden|https://radio.garden/|listen|Spin a globe and hear live radio from anywhere on it
+Freesound|https://freesound.org/|make|Free sounds to use: rain, trains, drums, everything
+Tunebat|https://tunebat.com/|make|The key and tempo of any song, for DJs and remixers
+Fender|https://www.fender.com/|gear|Home of the Stratocaster and the Telecaster
+Digimart|https://www.digimart.net/|gear|Japan’s market for new and vintage instruments
+Hymnary|https://hymnary.org/|words|A huge library of hymns, with words, tunes and history
+Soundtrap|https://www.soundtrap.com/|make|Record songs together online, popular in schools
+Skiddle|https://www.skiddle.com/|live|UK festivals, club nights and gigs
+Songkick|https://www.songkick.com/|live|Tracks your favourite artists and tells you when they tour
+Mixcloud|https://www.mixcloud.com/|listen|Long DJ mixes and radio shows, with the artists paid
+Radio Record|https://www.radiorecord.ru/|listen|Dance music radio from Russia, with dozens of channels
+Louder|https://www.loudersound.com/|read|Rock, metal and prog, home of Classic Rock and Metal Hammer
+Tune My Music|https://www.tunemymusic.com/|discover|Moves your playlists from one music service to another
+Consequence|https://consequence.net/|read|Music, film and festival news
+Banana Cifras|https://www.bananacifras.com/|words|Look up the chords for a song, with a tuner and chord finder
+NME|https://www.nme.com/|read|British music news and reviews since 1952
+OnlinePianist|https://www.onlinepianist.com/|words|Learn songs on an animated piano, note by note
+IMSLP|https://imslp.org/|words|Free classical scores that are out of copyright
+AllMusic|https://www.allmusic.com/|discover|Biographies, reviews and who influenced whom
+Beatport|https://www.beatport.com/|discover|Where DJs buy their tracks, sorted by style
+Bugs|https://music.bugs.co.kr/|listen|Long-running Korean streaming service and chart
+Guitar World|https://www.guitarworld.com/|read|Guitar news, lessons and gear reviews
+DICE|https://dice.fm/|live|Gig tickets on your phone, with the full price shown upfront
+WhoSampled|https://www.whosampled.com/|discover|Shows which old song is hiding inside the new one
+Musicnotes|https://www.musicnotes.com/|words|Licensed sheet music to print and play today
+Kworb|https://kworb.net/|discover|Daily numbers from Spotify, YouTube and iTunes, in plain tables
+Splice|https://splice.com/|make|Loops and samples for building your own tracks
+TuneIn|https://tunein.com/|listen|Live radio, sports and news from around the world
+BeatStars|https://www.beatstars.com/|make|Buy a beat, or sell the ones you make
+Anghami|https://www.anghami.com/|listen|The Arab world’s home-grown streaming service

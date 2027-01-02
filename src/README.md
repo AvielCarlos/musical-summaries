@@ -19,7 +19,7 @@ Add the site to Google Search Console and submit `sitemap.xml`.
 `src/logo/mark.py` holds the drawing; `src/logo/make_logo.py` makes every version in `src/logo/out/`. The site uses `src/icon.svg`, `favicon.ico`, `apple-touch-icon.png`, the `LOGO` line in `build.py` (header), `src/logo/card-*.png` (share cards) and the copies in `src/press/`.
 
 ## Counting taps
-`src/site.json` holds the Google Analytics and Microsoft Clarity IDs. `send()` in `app.js` sends each tap to both under one name: `song_preview`, `song_open`, `book_pulled`, `shelf_open`, `filter_tap`, `search_open`, `search_pick`, `search_close`, `menu_tap`, `press_open`, `press_download`, `email_tap`, `player_close`, `short_play`, and one per site: `spotify_tap`, `youtube_tap`, `apple_tap`, `itunes_tap`, `tiktok_tap`, `instagram_tap`, `facebook_tap`, `linktree_tap`, `deezer_tap`, `tidal_tap`, `musicbrainz_tap`, `aventi_tap`, `other_site_tap`. `place` says where on the page. Search words are never sent.
+`src/site.json` holds the Google Analytics and Microsoft Clarity IDs. `send()` in `app.js` sends each tap to both under one name: `song_preview`, `song_open`, `book_pulled`, `shelf_open`, `filter_tap`, `search_open`, `search_pick`, `search_close`, `menu_tap`, `press_open`, `press_download`, `email_tap`, `player_close`, `short_play`, and one per site: `spotify_tap`, `youtube_tap`, `apple_tap`, `itunes_tap`, `tiktok_tap`, `instagram_tap`, `facebook_tap`, `linktree_tap`, `deezer_tap`, `tidal_tap`, `musicbrainz_tap`, `aventi_tap`, `other_site_tap`. Links on `/music-websites/` send `music_site_tap` with the website's name as `site`, so they never count as taps to our own Spotify or Apple pages. `place` says where on the page. Search words are never sent.
 For staying and coming back (1 Jan 2027): `song_listen` (`value` is seconds played, `finished` yes or no), `song_next` (`how` is auto or tap), `game_start`, `game_done` (`value` is clues used, `won` yes or no), `game_share`, `game_more`, and `real_visit`, sent at the first touch, key or scroll, because link checkers open pages but never move.
 
 ## Shorts on song pages
@@ -40,3 +40,10 @@ A value of `site` instead of a YouTube id plays our own cleaned copy, `src/short
 - `musicalsummaries.com/gatsby` opens the Gatsby page. The names are in `src/data/short_links.json`; every song needs one, and the build stops without it.
 - Where a link can be tapped, add the app: `/gatsby?fb`, `?ig`, `?yt` or `?tiktok`. Profiles use `/ig`, `/tiktok`, `/yt` and `/fb`. Analytics then shows the app as the source and the song as the campaign. Typed visits show as `shortlink`.
 - These pages are kept out of Google and the sitemap.
+
+## The 100 biggest music websites (Avi, 1 Jan 2027)
+- `/music-websites/` is a tree of light with one light for each website, and the ranked list under it. `src/data/music_sites.txt` holds the list in order: name, address, branch, a few words. The build stops if there are not exactly 100 or an address comes twice.
+- Order: worldwide visits. The base is Semrush's public top 100 for music (November 2026). Services that Semrush files elsewhere (YouTube Music, Genius, Apple Music, Yandex Music, radiko, Uta-Net, SiriusXM, Melon, NetEase, Amazon Music, Radio Garden, Mixcloud, Bugs, WhoSampled, Musicnotes, Kworb, TuneIn, BeatStars, Anghami) were placed by their own visit estimate from Semrush or Similarweb, September to November 2026.
+- Left out: piracy and ripping sites, adult and betting sites, general shops and news, single artists, second addresses of one service.
+- To refresh: read both lists again, reorder the file, change the dates in the "How we ranked them" text and the year in the title (`build.py`), then build.
+- `src/tree.js` draws the tree. Colours are in `HUE` there and in `BRANCH` in `build.py`: change both. `src/music-og.jpg` is the share picture. Test after a build: `python3 tests/test_music_sites.py`.
