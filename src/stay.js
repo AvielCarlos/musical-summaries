@@ -44,10 +44,10 @@ if(box&&songs)fetch(base+'game.json?v='+box.dataset.game).then(r=>{if(!r.ok)thro
       const o=back[slug];if(again||!st.w)msg.textContent+=o?(o.due>today?' It comes back '+inDays(o.due-today)+'.':''):again?' It has come back '+GAPS.length+' times and you know it now.':'';
       const h=el('h3','',ans.t),by=el('p','gby',ans.a),row=el('p','cta');
       if(ans.p){const a=el('a','btn','Hear the song');a.href='https://open.spotify.com/track/'+ans.p;a.dataset.track=ans.p;a.dataset.slug=slug;a.target='_blank';a.rel='noopener';row.append(a)}
+      const b=due().filter(s=>s!==slug);if(b.length)row.append(button('btn line',b.length>1?'Try one that got away ('+b.length+')':'Try the one that got away',()=>{play(back[b[0]].n,true,true);box.scrollIntoView({block:'nearest'})}));
       const r=el('a','btn line','Read the story');r.href=base+ans.u;row.append(r);
       const text='Guess the story, number '+n+': '+(st.w?'I got it on clue '+k+' of '+TRIES+'.':'it got away from me.'),link='https://musicalsummaries.com/guess/?utm_source=share&utm_medium=game';
       row.append(button('btn line','Share my result',async e=>{const b=e.currentTarget;send('game_share',{place:'game'});try{if(navigator.share)await navigator.share({text,url:link});else{await navigator.clipboard.writeText(text+' '+link);b.textContent='Copied'}}catch{}}));
-      const b=due().filter(s=>s!==slug);if(b.length)row.append(button('btn line',b.length>1?'Try one that got away ('+b.length+')':'Try the one that got away',()=>{play(back[b[0]].n,true,true);box.scrollIntoView({block:'nearest'})}));
       const e=earlier();if(e)row.append(button('btn line','Play an earlier one',()=>{send('game_more',{place:'game'});play(e,true);box.scrollIntoView({block:'nearest'})}));
       const all=Object.values(mem).filter(x=>x.d),won=all.filter(x=>x.w).length;
       foot.replaceChildren(h,by,row,el('p','gnote',(all.length>1?'You have solved '+won+' of '+all.length+'. ':'')+(n===today?'A new story arrives tomorrow.':'')))};
