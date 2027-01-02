@@ -17,6 +17,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('a,button');if(!x
   if(x.protocol==='mailto:'){send('email_tap',d);return}
   if(x.hasAttribute('download')||/\.zip$/.test(x.pathname)){send('press_download',{...d,file:x.pathname.split('/').pop()});return}
   if(x.dataset.short){send('short_play',d);return}
+  if(x.dataset.site){send('music_site_tap',{...d,site:x.dataset.site});return}
   if(x.host!==location.host){send((SITES.find(v=>v[0].test(x.hostname))?.[1]||'other_site')+'_tap',d);return}
   if(x.matches('.spine')&&!x.parentElement.classList.contains('on')){send('book_pulled',d);return}
   const to=(x.pathname.match(/\/(songs|shelves|press|about)\/([^/]*)/)||[]);

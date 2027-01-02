@@ -154,6 +154,7 @@ const VIEWS = {
   above:  { y: TOP, d: 12, pitch: 1.5, yaw: 4.6, roll: 0, x: 0, b: .1, s: .1, r: 1.35, f: .1, up: 0 },
   side:   { y: TOP, d: 11, pitch: .62, yaw: 5.2, roll: 0, x: .5, b: .1, s: .35, r: 1.2, f: .1, up: 0, q: .6 },
   all:    { y: 6, d: 27, pitch: .14, yaw: 5.9, roll: 0, x: .5, b: .9, s: .85, r: .9, f: .5, up: 0 },
+  sky:    { y: 3, d: 17, pitch: .2, yaw: .6, roll: 0, x: 0, b: 0, s: 0, r: 0, f: 0, up: 0 },   // no figure, only the night and its dust
   rest:   { y: .3, d: 14.5, pitch: .72, yaw: 6.7, roll: 0, x: 0, b: .55, s: .35, r: .2, f: .7, up: 0 } };
 for (const v of Object.values(VIEWS)) { v.ty ??= v.y; v.td ??= v.d; v.q ??= 1; }   // ty, td: the same for tall screens, q: how much of the light stays there, behind the words
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), paint = () => rgb(document.body.dataset.hue || '#57b9ff');
